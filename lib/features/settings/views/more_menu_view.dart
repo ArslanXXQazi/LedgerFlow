@@ -60,7 +60,7 @@ class MoreMenuView extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           const CustomText.caption(
             'OPERATIONS',
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w500,
             letterSpacing: 0.8,
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -76,7 +76,7 @@ class MoreMenuView extends StatelessWidget {
             const SizedBox(height: AppSpacing.xl),
             const CustomText.caption(
               'OWNER CONTROLS',
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w500,
               letterSpacing: 0.8,
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -108,7 +108,7 @@ class MoreMenuView extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           const CustomText.caption(
             'PREFERENCES',
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w500,
             letterSpacing: 0.8,
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -164,7 +164,7 @@ class _MenuTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CustomText(title, fontWeight: FontWeight.w600, fontSize: 15),
+                CustomText(title, fontWeight: FontWeight.w500, fontSize: 14.5),
                 const SizedBox(height: 2),
                 CustomText.caption(subtitle),
               ],

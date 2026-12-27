@@ -36,10 +36,11 @@ class DashboardView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CustomText(
+                  CustomText.heading(
                     'Hi, ${user?.fullName.split(' ').first ?? 'User'}',
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
                   ),
                   const CustomText.caption('Welcome back to LedgerFlow'),
                 ],
@@ -161,7 +162,12 @@ class DashboardView extends StatelessWidget {
                     const SizedBox(height: AppSpacing.xl),
 
                     // Quick Actions
-                    const CustomText.title('Quick Actions', fontSize: 16),
+                    const CustomText.title(
+                      'Quick Actions',
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textBody,
+                    ),
                     const SizedBox(height: AppSpacing.sm + 2),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
@@ -217,7 +223,9 @@ class DashboardView extends StatelessWidget {
                         children: [
                           CustomText.title(
                             'Low Stock Alerts (${summary.lowStockCount})',
-                            fontSize: 16,
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textBody,
                           ),
                           CustomButton.text(
                             text: 'See All',
@@ -240,7 +248,7 @@ class DashboardView extends StatelessWidget {
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount: summary.lowStockProducts.length,
-                            separatorBuilder: (_, __) =>
+                            separatorBuilder: (_, _) =>
                                 const SizedBox(width: AppSpacing.md),
                             itemBuilder: (_, index) {
                               final product = summary.lowStockProducts[index];
@@ -288,7 +296,8 @@ class DashboardView extends StatelessWidget {
                                         children: [
                                           CustomText(
                                             product.name,
-                                            fontWeight: FontWeight.w600,
+                                            fontWeight: FontWeight.w500,
+                                            color: AppColors.textPrimary,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -311,7 +320,9 @@ class DashboardView extends StatelessWidget {
                         children: [
                           CustomText.title(
                             'Pending Deliveries (${summary.pendingDeliveriesCount})',
-                            fontSize: 16,
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textBody,
                           ),
                           CustomButton.text(
                             text: 'See All',
@@ -339,7 +350,12 @@ class DashboardView extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const CustomText.title('Recent Orders', fontSize: 16),
+                        const CustomText.title(
+                          'Recent Orders',
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textBody,
+                        ),
                         CustomButton.text(
                           text: 'View All',
                           padding: EdgeInsets.zero,
@@ -429,7 +445,8 @@ class _DashboardOrderTile extends StatelessWidget {
               children: [
                 CustomText(
                   order.orderNo,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textPrimary,
                 ),
                 const SizedBox(height: 2),
                 CustomText.caption(
@@ -445,8 +462,10 @@ class _DashboardOrderTile extends StatelessWidget {
             children: [
               CustomText(
                 Formatters.currency(order.totalAmount),
-                fontWeight: FontWeight.w700,
+                isHeading: true,
+                fontWeight: FontWeight.w600,
                 fontSize: 13.5,
+                color: AppColors.textPrimary,
               ),
               const SizedBox(height: 4),
               StatusBadge.orderStatus(order.status.value),

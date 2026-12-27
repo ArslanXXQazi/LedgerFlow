@@ -30,7 +30,7 @@ class ReportsView extends StatelessWidget {
               ),
               scrollDirection: Axis.horizontal,
               itemCount: ranges.length,
-              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
               itemBuilder: (_, index) {
                 final r = ranges[index];
                 final selected = cubit.range == r;
@@ -39,7 +39,7 @@ class ReportsView extends StatelessWidget {
                   selected: selected,
                   selectedColor: AppColors.primaryLight,
                   labelStyle: TextStyle(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     fontSize: 12.5,
                     color: selected
                         ? AppColors.primaryDark

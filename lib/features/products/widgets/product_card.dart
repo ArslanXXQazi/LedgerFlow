@@ -59,8 +59,8 @@ class ProductCard extends StatelessWidget {
                     Expanded(
                       child: CustomText(
                         product.name,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w500,
                         color: product.isActive
                             ? AppColors.textPrimary
                             : AppColors.textSecondary,
@@ -86,8 +86,8 @@ class ProductCard extends StatelessWidget {
                   children: [
                     CustomText(
                       Formatters.currency(product.price),
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.primaryDark,
                     ),
                     const SizedBox(width: AppSpacing.sm),

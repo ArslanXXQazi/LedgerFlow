@@ -11,7 +11,9 @@ class AppColors {
   static const Color surface = Color(0xFFFFFFFF);
   static const Color surfaceMuted = Color(0xFFF1F5F9);
 
-  static const Color textPrimary = Color(0xFF0F172A);
+  // Softer slate tones for a modern, refined hierarchy (avoid harsh pure black)
+  static const Color textPrimary = Color(0xFF1E293B);
+  static const Color textBody = Color(0xFF334155);
   static const Color textSecondary = Color(0xFF64748B);
 
   static const Color border = Color(0xFFE2E8F0);

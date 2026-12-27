@@ -48,7 +48,7 @@ class LedgerEntryTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CustomText(entry.title, fontWeight: FontWeight.w600),
+                CustomText(entry.title, fontWeight: FontWeight.w500),
                 const SizedBox(height: 2),
                 CustomText.caption(entry.subtitle),
                 const SizedBox(height: 4),
@@ -61,7 +61,7 @@ class LedgerEntryTile extends StatelessWidget {
             children: [
               CustomText(
                 '${isDebit ? '+' : '-'}${Formatters.currency(entry.amount)}',
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: color,
                 fontSize: 13.5,
               ),

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../constants/app_colors.dart';
 
-/// A reusable text widget that keeps typography consistent across the app
-/// while exposing all common [Text] and [TextStyle] parameters.
+/// A reusable text widget pairing Google Fonts cleanly across the app:
+/// - Headings & Titles (`CustomText.heading`, `CustomText.title`, or `isHeading: true`):
+///   **Plus Jakarta Sans** (refined SemiBold `w600`, soft slate color)
+/// - Body, Subtitles, Captions & Labels:
+///   **Inter** (clean Regular `w400` / Medium `w500`)
 class CustomText extends StatelessWidget {
   const CustomText(
     this.text, {
@@ -32,16 +36,17 @@ class CustomText extends StatelessWidget {
     this.strutStyle,
     this.semanticsLabel,
     this.locale,
+    this.isHeading = false,
   });
 
   const CustomText.heading(
     this.text, {
     super.key,
-    this.fontSize = 26,
-    this.fontWeight = FontWeight.bold,
+    this.fontSize = 24,
+    this.fontWeight = FontWeight.w600,
     this.color = AppColors.textPrimary,
-    this.height,
-    this.letterSpacing,
+    this.height = 1.25,
+    this.letterSpacing = -0.3,
     this.wordSpacing,
     this.fontStyle,
     this.fontFamily,
@@ -61,16 +66,16 @@ class CustomText extends StatelessWidget {
     this.strutStyle,
     this.semanticsLabel,
     this.locale,
-  });
+  }) : isHeading = true;
 
   const CustomText.title(
     this.text, {
     super.key,
-    this.fontSize = 20,
+    this.fontSize = 18,
     this.fontWeight = FontWeight.w600,
     this.color = AppColors.textPrimary,
-    this.height,
-    this.letterSpacing,
+    this.height = 1.3,
+    this.letterSpacing = -0.2,
     this.wordSpacing,
     this.fontStyle,
     this.fontFamily,
@@ -90,13 +95,13 @@ class CustomText extends StatelessWidget {
     this.strutStyle,
     this.semanticsLabel,
     this.locale,
-  });
+  }) : isHeading = true;
 
   const CustomText.subtitle(
     this.text, {
     super.key,
-    this.fontSize = 15,
-    this.fontWeight = FontWeight.normal,
+    this.fontSize = 14.5,
+    this.fontWeight = FontWeight.w400,
     this.color = AppColors.textSecondary,
     this.height = 1.5,
     this.letterSpacing,
@@ -119,15 +124,15 @@ class CustomText extends StatelessWidget {
     this.strutStyle,
     this.semanticsLabel,
     this.locale,
-  });
+  }) : isHeading = false;
 
   const CustomText.body(
     this.text, {
     super.key,
     this.fontSize = 14,
-    this.fontWeight = FontWeight.normal,
-    this.color = AppColors.textPrimary,
-    this.height,
+    this.fontWeight = FontWeight.w400,
+    this.color = AppColors.textBody,
+    this.height = 1.4,
     this.letterSpacing,
     this.wordSpacing,
     this.fontStyle,
@@ -148,15 +153,15 @@ class CustomText extends StatelessWidget {
     this.strutStyle,
     this.semanticsLabel,
     this.locale,
-  });
+  }) : isHeading = false;
 
   const CustomText.caption(
     this.text, {
     super.key,
     this.fontSize = 12,
-    this.fontWeight = FontWeight.normal,
+    this.fontWeight = FontWeight.w400,
     this.color = AppColors.textSecondary,
-    this.height,
+    this.height = 1.35,
     this.letterSpacing,
     this.wordSpacing,
     this.fontStyle,
@@ -177,9 +182,10 @@ class CustomText extends StatelessWidget {
     this.strutStyle,
     this.semanticsLabel,
     this.locale,
-  });
+  }) : isHeading = false;
 
   final String text;
+  final bool isHeading;
 
   // TextStyle overrides
   final double? fontSize;
@@ -212,10 +218,14 @@ class CustomText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final baseStyle = style ?? const TextStyle();
-    final resolvedStyle = baseStyle.copyWith(
+    final effectiveColor = color ??
+        baseStyle.color ??
+        (isHeading ? AppColors.textPrimary : AppColors.textBody);
+
+    final merged = baseStyle.copyWith(
       fontSize: fontSize ?? baseStyle.fontSize,
       fontWeight: fontWeight ?? baseStyle.fontWeight,
-      color: color ?? baseStyle.color ?? AppColors.textPrimary,
+      color: effectiveColor,
       height: height ?? baseStyle.height,
       letterSpacing: letterSpacing ?? baseStyle.letterSpacing,
       wordSpacing: wordSpacing ?? baseStyle.wordSpacing,
@@ -228,6 +238,13 @@ class CustomText extends StatelessWidget {
       backgroundColor: backgroundColor ?? baseStyle.backgroundColor,
       shadows: shadows ?? baseStyle.shadows,
     );
+
+    final TextStyle resolvedStyle =
+        (fontFamily != null || baseStyle.fontFamily != null)
+            ? merged
+            : (isHeading
+                ? GoogleFonts.plusJakartaSans(textStyle: merged)
+                : GoogleFonts.inter(textStyle: merged));
 
     return Text(
       text,

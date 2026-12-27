@@ -17,8 +17,8 @@ void main() {
     );
 
     final textWidget = tester.widget<Text>(find.text('LedgerFlow'));
-    expect(textWidget.style?.fontSize, 26);
-    expect(textWidget.style?.fontWeight, FontWeight.bold);
+    expect(textWidget.style?.fontSize, 24);
+    expect(textWidget.style?.fontWeight, FontWeight.w600);
     expect(textWidget.style?.color, Colors.red);
     expect(textWidget.maxLines, 1);
   });

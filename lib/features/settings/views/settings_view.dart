@@ -73,7 +73,7 @@ class SettingsView extends StatelessWidget {
               const SizedBox(height: AppSpacing.xl),
               const CustomText.caption(
                 'DEMO & TESTING CONTROLS',
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
                 letterSpacing: 0.8,
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -83,7 +83,7 @@ class SettingsView extends StatelessWidget {
                   activeThumbColor: AppColors.error,
                   title: const CustomText(
                     'Simulate Network Error',
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                   subtitle: const CustomText.caption(
                     'When ON, all mock API requests fail so you can test Error states and Retry buttons.',
@@ -99,7 +99,7 @@ class SettingsView extends StatelessWidget {
                   children: [
                     const CustomText(
                       'Reset Demo Data',
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                     const SizedBox(height: 4),
                     const CustomText.caption(
@@ -132,7 +132,7 @@ class SettingsView extends StatelessWidget {
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CustomText('About LedgerFlow', fontWeight: FontWeight.w600),
+                    CustomText('About LedgerFlow', fontWeight: FontWeight.w500),
                     SizedBox(height: 4),
                     CustomText.caption(
                       'Version 1.0.0 (Dummy Frontend • API-Ready Repository Architecture)',

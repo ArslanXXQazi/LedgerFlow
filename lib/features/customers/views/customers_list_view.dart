@@ -87,7 +87,7 @@ class _CustomersListViewState extends State<CustomersListView> {
                     selectedColor: AppColors.primaryLight,
                     labelStyle: TextStyle(
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                       color: selected
                           ? AppColors.primaryDark
                           : AppColors.textSecondary,

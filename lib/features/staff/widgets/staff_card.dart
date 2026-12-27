@@ -36,8 +36,8 @@ class StaffCard extends StatelessWidget {
               member.fullName.isNotEmpty
                   ? member.fullName[0].toUpperCase()
                   : 'U',
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
               color: member.isActive
                   ? AppColors.primaryDark
                   : AppColors.textSecondary,
@@ -53,7 +53,7 @@ class StaffCard extends StatelessWidget {
                     Flexible(
                       child: CustomText(
                         member.fullName,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

@@ -67,7 +67,7 @@ class _PaymentsListViewState extends State<PaymentsListView> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               scrollDirection: Axis.horizontal,
               itemCount: methods.length,
-              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
               itemBuilder: (_, index) {
                 final m = methods[index];
                 final selected = cubit.method == m;
@@ -77,7 +77,7 @@ class _PaymentsListViewState extends State<PaymentsListView> {
                   selectedColor: AppColors.primaryLight,
                   labelStyle: TextStyle(
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: selected
                         ? AppColors.primaryDark
                         : AppColors.textSecondary,

@@ -43,8 +43,10 @@ class KpiCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           CustomText(
             value,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
+            isHeading: true,
+            fontSize: 17.5,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.25,
             color: AppColors.textPrimary,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -52,6 +54,7 @@ class KpiCard extends StatelessWidget {
           const SizedBox(height: 2),
           CustomText.caption(
             label,
+            color: AppColors.textSecondary,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -93,13 +96,17 @@ class QuickActionChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 17, color: AppColors.primary),
+              Icon(
+                icon,
+                size: 16.5,
+                color: AppColors.primary.withValues(alpha: 0.85),
+              ),
               const SizedBox(width: 6),
               CustomText(
                 label,
                 fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w400,
+                color: AppColors.textBody,
               ),
             ],
           ),

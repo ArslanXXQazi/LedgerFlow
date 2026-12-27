@@ -151,7 +151,7 @@ class _ProductsListViewState extends State<ProductsListView> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               scrollDirection: Axis.horizontal,
               itemCount: categories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
               itemBuilder: (_, index) {
                 final cat = categories[index];
                 final selected = cubit.category == cat;
@@ -161,7 +161,7 @@ class _ProductsListViewState extends State<ProductsListView> {
                   selectedColor: AppColors.primaryLight,
                   labelStyle: TextStyle(
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: selected
                         ? AppColors.primaryDark
                         : AppColors.textSecondary,
@@ -185,7 +185,7 @@ class _ProductsListViewState extends State<ProductsListView> {
                   checkmarkColor: AppColors.warning,
                   labelStyle: TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: cubit.lowStockOnly
                         ? AppColors.warning
                         : AppColors.textSecondary,
@@ -200,7 +200,7 @@ class _ProductsListViewState extends State<ProductsListView> {
                     selectedColor: AppColors.surfaceMuted,
                     labelStyle: const TextStyle(
                       fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                     onSelected: (_) => cubit.toggleIncludeInactive(),
                   ),

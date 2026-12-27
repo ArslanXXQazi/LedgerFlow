@@ -44,7 +44,7 @@ class PaymentCard extends StatelessWidget {
               children: [
                 CustomText(
                   payment.customerName,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
                 const SizedBox(height: 2),
                 CustomText.caption(
@@ -72,7 +72,8 @@ class PaymentCard extends StatelessWidget {
           ),
           CustomText(
             Formatters.currency(payment.amount),
-            fontWeight: FontWeight.bold,
+            isHeading: true,
+            fontWeight: FontWeight.w600,
             color: AppColors.success,
           ),
         ],

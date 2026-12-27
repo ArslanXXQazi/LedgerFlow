@@ -45,7 +45,7 @@ class StockMovementTile extends StatelessWidget {
             ),
             child: CustomText(
               isPositive ? '+${movement.qtyDelta}' : '${movement.qtyDelta}',
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               fontSize: 13.5,
               color: badgeColor,
             ),
@@ -58,7 +58,7 @@ class StockMovementTile extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    CustomText(typeLabel, fontWeight: FontWeight.w600),
+                    CustomText(typeLabel, fontWeight: FontWeight.w500),
                     CustomText.caption(
                       '${movement.previousQty} → ${movement.newQty}',
                     ),

@@ -309,9 +309,9 @@ class CustomTextFormField extends StatelessWidget {
       children: [
         CustomText(
           headerLabel!,
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w500,
+          color: AppColors.textBody,
           style: headerLabelStyle,
         ),
         SizedBox(height: headerLabelSpacing),

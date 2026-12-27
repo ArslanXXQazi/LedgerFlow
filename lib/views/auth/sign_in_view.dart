@@ -159,7 +159,7 @@ class _SignInViewState extends State<SignInView> {
                           labelStyle: const TextStyle(
                             color: AppColors.primaryDark,
                             fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                           ),
                           onPressed: () {
                             _emailController.text = 'owner@ledgerflow.app';
@@ -177,7 +177,7 @@ class _SignInViewState extends State<SignInView> {
                           labelStyle: const TextStyle(
                             color: AppColors.info,
                             fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                           ),
                           onPressed: () {
                             _emailController.text = 'staff@ledgerflow.app';
@@ -195,7 +195,7 @@ class _SignInViewState extends State<SignInView> {
                           labelStyle: const TextStyle(
                             color: AppColors.error,
                             fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                           ),
                           onPressed: () {
                             _emailController.text = 'inactive@ledgerflow.app';

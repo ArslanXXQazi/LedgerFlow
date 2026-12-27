@@ -65,7 +65,7 @@ class _AuditLogsViewState extends State<AuditLogsView> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               scrollDirection: Axis.horizontal,
               itemCount: types.length,
-              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
               itemBuilder: (_, index) {
                 final t = types[index];
                 final selected = cubit.entityType == t;
@@ -75,7 +75,7 @@ class _AuditLogsViewState extends State<AuditLogsView> {
                   selectedColor: AppColors.primaryLight,
                   labelStyle: TextStyle(
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: selected
                         ? AppColors.primaryDark
                         : AppColors.textSecondary,

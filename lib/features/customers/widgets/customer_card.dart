@@ -31,8 +31,8 @@ class CustomerCard extends StatelessWidget {
             backgroundColor: AppColors.primaryLight,
             child: CustomText(
               customer.name.isNotEmpty ? customer.name[0].toUpperCase() : 'C',
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
               color: AppColors.primaryDark,
             ),
           ),
@@ -43,8 +43,8 @@ class CustomerCard extends StatelessWidget {
               children: [
                 CustomText(
                   customer.name,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w500,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

@@ -45,8 +45,8 @@ class _LoadingShimmerListState extends State<LoadingShimmerList>
           padding: widget.padding,
           physics: const AlwaysScrollableScrollPhysics(),
           itemCount: widget.itemCount,
-          separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-          itemBuilder: (_, __) => Container(
+          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+          itemBuilder: (_, _) => Container(
             height: widget.itemHeight,
             decoration: BoxDecoration(
               color: AppColors.border.withValues(alpha: alpha),

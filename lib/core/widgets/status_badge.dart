@@ -143,7 +143,7 @@ class StatusBadge extends StatelessWidget {
           CustomText(
             label,
             fontSize: fontSize,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
             color: textColor,
           ),
         ],

@@ -34,7 +34,7 @@ class ReportBarRow extends StatelessWidget {
               Expanded(
                 child: CustomText(
                   metric.label,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -42,7 +42,8 @@ class ReportBarRow extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               CustomText(
                 Formatters.currency(metric.amount),
-                fontWeight: FontWeight.bold,
+                isHeading: true,
+                fontWeight: FontWeight.w600,
                 fontSize: 13.5,
               ),
             ],

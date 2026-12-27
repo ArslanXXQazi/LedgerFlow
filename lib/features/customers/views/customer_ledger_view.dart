@@ -159,7 +159,7 @@ class CustomerLedgerView extends StatelessWidget {
                                   customer.currentDue < 0
                                       ? 'Credit Balance'
                                       : 'Current Due Balance',
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w500,
                                   color: customer.hasDue
                                       ? AppColors.warning
                                       : AppColors.success,
@@ -205,7 +205,7 @@ class CustomerLedgerView extends StatelessWidget {
                           selectedColor: AppColors.primaryLight,
                           labelStyle: TextStyle(
                             fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             color: selected
                                 ? AppColors.primaryDark
                                 : AppColors.textSecondary,

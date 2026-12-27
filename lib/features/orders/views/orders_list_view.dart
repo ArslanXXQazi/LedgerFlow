@@ -78,7 +78,7 @@ class _OrdersListViewState extends State<OrdersListView> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               scrollDirection: Axis.horizontal,
               itemCount: statuses.length,
-              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
               itemBuilder: (_, index) {
                 final s = statuses[index];
                 final selected = cubit.status == s;
@@ -88,7 +88,7 @@ class _OrdersListViewState extends State<OrdersListView> {
                   selectedColor: AppColors.primaryLight,
                   labelStyle: TextStyle(
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: selected
                         ? AppColors.primaryDark
                         : AppColors.textSecondary,
@@ -105,7 +105,7 @@ class _OrdersListViewState extends State<OrdersListView> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               scrollDirection: Axis.horizontal,
               itemCount: ranges.length,
-              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
               itemBuilder: (_, index) {
                 final r = ranges[index];
                 final selected = cubit.dateRange == r;
@@ -116,7 +116,7 @@ class _OrdersListViewState extends State<OrdersListView> {
                   checkmarkColor: AppColors.info,
                   labelStyle: TextStyle(
                     fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: selected ? AppColors.info : AppColors.textSecondary,
                   ),
                   onSelected: (_) => cubit.setDateRange(r),

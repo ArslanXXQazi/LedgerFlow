@@ -33,8 +33,9 @@ class OrderCard extends StatelessWidget {
               Expanded(
                 child: CustomText(
                   order.orderNo,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
+                  isHeading: true,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               StatusBadge.orderStatus(order.status.value),
@@ -43,8 +44,8 @@ class OrderCard extends StatelessWidget {
           const SizedBox(height: 6),
           CustomText(
             order.customerName,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w400,
+            color: AppColors.textBody,
           ),
           const SizedBox(height: 3),
           CustomText.caption(
@@ -56,8 +57,9 @@ class OrderCard extends StatelessWidget {
             children: [
               CustomText(
                 Formatters.currency(order.totalAmount),
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+                isHeading: true,
+                fontSize: 15.5,
+                fontWeight: FontWeight.w600,
                 color: AppColors.primaryDark,
               ),
               if (isCancelled && order.needsRefundReview)
