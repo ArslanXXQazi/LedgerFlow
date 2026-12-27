@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/routes/app_routes.dart';
+import '../../core/widgets/custom_widgets.dart';
 import '../../view_models/onboarding/onboarding_cubit.dart';
 import '../../view_models/onboarding/onboarding_state.dart';
 import 'onboarding_first_view.dart';
@@ -66,15 +67,11 @@ class _OnboardingViewState extends State<OnboardingView> {
                       horizontal: 12,
                       vertical: 8,
                     ),
-                    child: TextButton(
-                      onPressed: state.isLastPage ? null : cubit.skipOnboarding,
-                      child: Text(
-                        state.isLastPage ? '' : AppStrings.skip,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                    child: CustomButton.text(
+                      text: state.isLastPage ? '' : AppStrings.skip,
+                      foregroundColor: AppColors.textSecondary,
+                      isDisabled: state.isLastPage,
+                      onPressed: cubit.skipOnboarding,
                     ),
                   ),
                 ),
@@ -108,13 +105,11 @@ class _OnboardingViewState extends State<OnboardingView> {
                         ),
                       ),
                       const SizedBox(height: 28),
-                      ElevatedButton(
+                      CustomButton(
+                        text: state.isLastPage
+                            ? AppStrings.getStarted
+                            : AppStrings.next,
                         onPressed: cubit.nextPage,
-                        child: Text(
-                          state.isLastPage
-                              ? AppStrings.getStarted
-                              : AppStrings.next,
-                        ),
                       ),
                     ],
                   ),

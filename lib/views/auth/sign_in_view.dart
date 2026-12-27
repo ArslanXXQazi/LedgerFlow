@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/routes/app_routes.dart';
+import '../../core/widgets/custom_widgets.dart';
 import '../../view_models/auth/sign_in_cubit.dart';
 import '../../view_models/auth/sign_in_state.dart';
 
@@ -83,31 +84,21 @@ class _SignInViewState extends State<SignInView> {
                       ),
                     ),
                     const SizedBox(height: 28),
-                    const Text(
+                    const CustomText.heading(
                       AppStrings.signInTitle,
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
+                      fontSize: 28,
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    const CustomText.subtitle(
                       AppStrings.signInSubtitle,
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: AppColors.textSecondary,
-                      ),
                     ),
                     const SizedBox(height: 32),
-                    TextFormField(
+                    CustomTextFormField(
                       controller: _emailController,
+                      labelText: AppStrings.email,
+                      prefixIcon: const Icon(Icons.email_outlined),
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: AppStrings.email,
-                        prefixIcon: Icon(Icons.email_outlined),
-                      ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return 'Email is required';
@@ -119,21 +110,19 @@ class _SignInViewState extends State<SignInView> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    TextFormField(
+                    CustomTextFormField(
                       controller: _passwordController,
+                      labelText: AppStrings.password,
+                      prefixIcon: const Icon(Icons.lock_outline),
                       obscureText: !state.isPasswordVisible,
                       textInputAction: TextInputAction.done,
                       onFieldSubmitted: (_) => _onSubmit(),
-                      decoration: InputDecoration(
-                        labelText: AppStrings.password,
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          onPressed: cubit.togglePasswordVisibility,
-                          icon: Icon(
-                            state.isPasswordVisible
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
-                          ),
+                      suffixIcon: IconButton(
+                        onPressed: cubit.togglePasswordVisibility,
+                        icon: Icon(
+                          state.isPasswordVisible
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
                         ),
                       ),
                       validator: (value) {
@@ -144,39 +133,26 @@ class _SignInViewState extends State<SignInView> {
                       },
                     ),
                     const SizedBox(height: 28),
-                    ElevatedButton(
-                      onPressed: isLoading ? null : _onSubmit,
-                      child: isLoading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(AppStrings.signIn),
+                    CustomButton(
+                      text: AppStrings.signIn,
+                      isLoading: isLoading,
+                      onPressed: _onSubmit,
                     ),
                     const SizedBox(height: 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
+                        const CustomText.body(
                           AppStrings.noAccount,
-                          style: TextStyle(color: AppColors.textSecondary),
+                          color: AppColors.textSecondary,
                         ),
-                        GestureDetector(
-                          onTap: () {
+                        CustomButton.text(
+                          text: AppStrings.signUp,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          onPressed: () {
                             Navigator.of(context)
                                 .pushReplacementNamed(AppRoutes.signUp);
                           },
-                          child: const Text(
-                            AppStrings.signUp,
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
                         ),
                       ],
                     ),

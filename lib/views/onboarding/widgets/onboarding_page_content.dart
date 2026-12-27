@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/custom_widgets.dart';
 import '../../../models/onboarding_model.dart';
 
 class OnboardingPageContent extends StatelessWidget {
@@ -32,24 +33,15 @@ class OnboardingPageContent extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 40),
-          Text(
+          CustomText.heading(
             item.title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
           ),
           const SizedBox(height: 16),
-          Text(
+          CustomText.subtitle(
             item.subtitle,
+            fontSize: 16,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 16,
-              height: 1.5,
-              color: AppColors.textSecondary,
-            ),
           ),
         ],
       ),

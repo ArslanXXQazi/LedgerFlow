@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/routes/app_routes.dart';
+import '../../core/widgets/custom_widgets.dart';
 import '../../view_models/auth/sign_up_cubit.dart';
 import '../../view_models/auth/sign_up_state.dart';
 
@@ -89,30 +90,21 @@ class _SignUpViewState extends State<SignUpView> {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    const Text(
+                    const CustomText.heading(
                       AppStrings.signUpTitle,
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
+                      fontSize: 28,
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    const CustomText.subtitle(
                       AppStrings.signUpSubtitle,
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: AppColors.textSecondary,
-                      ),
                     ),
                     const SizedBox(height: 28),
-                    TextFormField(
+                    CustomTextFormField(
                       controller: _nameController,
+                      labelText: AppStrings.fullName,
+                      prefixIcon: const Icon(Icons.person_outline),
+                      textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: AppStrings.fullName,
-                        prefixIcon: Icon(Icons.person_outline),
-                      ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return 'Full name is required';
@@ -121,14 +113,12 @@ class _SignUpViewState extends State<SignUpView> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    TextFormField(
+                    CustomTextFormField(
                       controller: _emailController,
+                      labelText: AppStrings.email,
+                      prefixIcon: const Icon(Icons.email_outlined),
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: AppStrings.email,
-                        prefixIcon: Icon(Icons.email_outlined),
-                      ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return 'Email is required';
@@ -140,20 +130,18 @@ class _SignUpViewState extends State<SignUpView> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    TextFormField(
+                    CustomTextFormField(
                       controller: _passwordController,
+                      labelText: AppStrings.password,
+                      prefixIcon: const Icon(Icons.lock_outline),
                       obscureText: !state.isPasswordVisible,
                       textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: AppStrings.password,
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          onPressed: cubit.togglePasswordVisibility,
-                          icon: Icon(
-                            state.isPasswordVisible
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
-                          ),
+                      suffixIcon: IconButton(
+                        onPressed: cubit.togglePasswordVisibility,
+                        icon: Icon(
+                          state.isPasswordVisible
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
                         ),
                       ),
                       validator: (value) {
@@ -164,21 +152,19 @@ class _SignUpViewState extends State<SignUpView> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    TextFormField(
+                    CustomTextFormField(
                       controller: _confirmPasswordController,
+                      labelText: AppStrings.confirmPassword,
+                      prefixIcon: const Icon(Icons.lock_outline),
                       obscureText: !state.isConfirmPasswordVisible,
                       textInputAction: TextInputAction.done,
                       onFieldSubmitted: (_) => _onSubmit(),
-                      decoration: InputDecoration(
-                        labelText: AppStrings.confirmPassword,
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          onPressed: cubit.toggleConfirmPasswordVisibility,
-                          icon: Icon(
-                            state.isConfirmPasswordVisible
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
-                          ),
+                      suffixIcon: IconButton(
+                        onPressed: cubit.toggleConfirmPasswordVisibility,
+                        icon: Icon(
+                          state.isConfirmPasswordVisible
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
                         ),
                       ),
                       validator: (value) {
@@ -189,39 +175,26 @@ class _SignUpViewState extends State<SignUpView> {
                       },
                     ),
                     const SizedBox(height: 28),
-                    ElevatedButton(
-                      onPressed: isLoading ? null : _onSubmit,
-                      child: isLoading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(AppStrings.signUp),
+                    CustomButton(
+                      text: AppStrings.signUp,
+                      isLoading: isLoading,
+                      onPressed: _onSubmit,
                     ),
                     const SizedBox(height: 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
+                        const CustomText.body(
                           AppStrings.haveAccount,
-                          style: TextStyle(color: AppColors.textSecondary),
+                          color: AppColors.textSecondary,
                         ),
-                        GestureDetector(
-                          onTap: () {
+                        CustomButton.text(
+                          text: AppStrings.signIn,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          onPressed: () {
                             Navigator.of(context)
                                 .pushReplacementNamed(AppRoutes.signIn);
                           },
-                          child: const Text(
-                            AppStrings.signIn,
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
                         ),
                       ],
                     ),

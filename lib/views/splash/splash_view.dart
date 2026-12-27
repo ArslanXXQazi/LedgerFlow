@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/routes/app_routes.dart';
+import '../../core/widgets/custom_widgets.dart';
 import '../../view_models/splash/splash_cubit.dart';
 import '../../view_models/splash/splash_state.dart';
 
@@ -37,22 +38,16 @@ class SplashView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
+              const CustomText.heading(
                 AppStrings.appName,
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  letterSpacing: 0.5,
-                ),
+                fontSize: 32,
+                color: Colors.white,
+                letterSpacing: 0.5,
               ),
               const SizedBox(height: 8),
-              Text(
+              CustomText.subtitle(
                 AppStrings.splashTagline,
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Colors.white.withValues(alpha: 0.85),
-                ),
+                color: Colors.white.withValues(alpha: 0.85),
               ),
               const SizedBox(height: 40),
               const SizedBox(
