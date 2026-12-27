@@ -1,9 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/errors/app_exception.dart';
+import '../../features/auth/repositories/auth_repository.dart';
 import 'sign_up_state.dart';
 
 class SignUpCubit extends Cubit<SignUpState> {
-  SignUpCubit() : super(const SignUpState());
+  SignUpCubit({AuthRepository? repository})
+      : _repository = repository ?? MockAuthRepository(),
+        super(const SignUpState());
+
+  final AuthRepository _repository;
 
   void togglePasswordVisibility() {
     emit(state.copyWith(isPasswordVisible: !state.isPasswordVisible));
@@ -48,10 +54,39 @@ class SignUpCubit extends Cubit<SignUpState> {
     }
 
     emit(state.copyWith(status: SignUpStatus.loading, clearError: true));
-    // TODO: Replace with actual authentication repository call.
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    if (!isClosed) {
-      emit(state.copyWith(status: SignUpStatus.success));
+    try {
+      final user = await _repository.signUp(
+        fullName: trimmedName,
+        email: trimmedEmail,
+        password: password,
+      );
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            status: SignUpStatus.success,
+            user: user,
+            clearError: true,
+          ),
+        );
+      }
+    } on AppException catch (e) {
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            status: SignUpStatus.failure,
+            errorMessage: e.message,
+          ),
+        );
+      }
+    } catch (_) {
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            status: SignUpStatus.failure,
+            errorMessage: 'Unable to create account. Please try again.',
+          ),
+        );
+      }
     }
   }
 }

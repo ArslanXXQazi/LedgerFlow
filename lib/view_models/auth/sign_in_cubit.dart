@@ -1,9 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/errors/app_exception.dart';
+import '../../features/auth/repositories/auth_repository.dart';
 import 'sign_in_state.dart';
 
 class SignInCubit extends Cubit<SignInState> {
-  SignInCubit() : super(const SignInState());
+  SignInCubit({AuthRepository? repository})
+      : _repository = repository ?? MockAuthRepository(),
+        super(const SignInState());
+
+  final AuthRepository _repository;
 
   void togglePasswordVisibility() {
     emit(state.copyWith(isPasswordVisible: !state.isPasswordVisible));
@@ -25,10 +31,38 @@ class SignInCubit extends Cubit<SignInState> {
     }
 
     emit(state.copyWith(status: SignInStatus.loading, clearError: true));
-    // TODO: Replace with actual authentication repository call.
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    if (!isClosed) {
-      emit(state.copyWith(status: SignInStatus.success));
+    try {
+      final user = await _repository.login(
+        email: trimmedEmail,
+        password: password,
+      );
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            status: SignInStatus.success,
+            user: user,
+            clearError: true,
+          ),
+        );
+      }
+    } on AppException catch (e) {
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            status: SignInStatus.failure,
+            errorMessage: e.message,
+          ),
+        );
+      }
+    } catch (_) {
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            status: SignInStatus.failure,
+            errorMessage: 'Unable to sign in. Please try again.',
+          ),
+        );
+      }
     }
   }
 }

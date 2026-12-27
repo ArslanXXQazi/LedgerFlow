@@ -3,8 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
-import '../../core/routes/app_routes.dart';
+import '../../core/navigation/app_routes.dart';
 import '../../core/widgets/custom_widgets.dart';
+import '../../features/auth/view_models/auth_cubit.dart';
 import '../../view_models/auth/sign_in_cubit.dart';
 import '../../view_models/auth/sign_in_state.dart';
 
@@ -48,12 +49,11 @@ class _SignInViewState extends State<SignInView> {
               backgroundColor: AppColors.error,
             ),
           );
-        } else if (state.status == SignInStatus.success) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Signed in successfully'),
-              backgroundColor: AppColors.success,
-            ),
+        } else if (state.status == SignInStatus.success && state.user != null) {
+          context.read<AuthCubit>().setAuthenticatedUser(state.user!);
+          Navigator.of(context).pushNamedAndRemoveUntil(
+            AppRoutes.mainShell,
+            (_) => false,
           );
         }
       },
@@ -137,6 +137,72 @@ class _SignInViewState extends State<SignInView> {
                       text: AppStrings.signIn,
                       isLoading: isLoading,
                       onPressed: _onSubmit,
+                    ),
+                    const SizedBox(height: 20),
+                    const CustomText.caption(
+                      'Quick Demo Login:',
+                      fontWeight: FontWeight.w600,
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        ActionChip(
+                          avatar: const Icon(
+                            Icons.admin_panel_settings_outlined,
+                            size: 16,
+                            color: AppColors.primaryDark,
+                          ),
+                          backgroundColor: AppColors.primaryLight,
+                          label: const Text('Use Owner Demo'),
+                          labelStyle: const TextStyle(
+                            color: AppColors.primaryDark,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          onPressed: () {
+                            _emailController.text = 'owner@ledgerflow.app';
+                            _passwordController.text = '123456';
+                          },
+                        ),
+                        ActionChip(
+                          avatar: const Icon(
+                            Icons.badge_outlined,
+                            size: 16,
+                            color: AppColors.info,
+                          ),
+                          backgroundColor: AppColors.infoLight,
+                          label: const Text('Use Staff Demo'),
+                          labelStyle: const TextStyle(
+                            color: AppColors.info,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          onPressed: () {
+                            _emailController.text = 'staff@ledgerflow.app';
+                            _passwordController.text = '123456';
+                          },
+                        ),
+                        ActionChip(
+                          avatar: const Icon(
+                            Icons.block_outlined,
+                            size: 16,
+                            color: AppColors.error,
+                          ),
+                          backgroundColor: AppColors.errorLight,
+                          label: const Text('Inactive Demo'),
+                          labelStyle: const TextStyle(
+                            color: AppColors.error,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          onPressed: () {
+                            _emailController.text = 'inactive@ledgerflow.app';
+                            _passwordController.text = '123456';
+                          },
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 24),
                     Row(

@@ -3,8 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
-import '../../core/routes/app_routes.dart';
+import '../../core/navigation/app_routes.dart';
 import '../../core/widgets/custom_widgets.dart';
+import '../../features/auth/view_models/auth_cubit.dart';
 import '../../view_models/auth/sign_up_cubit.dart';
 import '../../view_models/auth/sign_up_state.dart';
 
@@ -54,12 +55,17 @@ class _SignUpViewState extends State<SignUpView> {
               backgroundColor: AppColors.error,
             ),
           );
-        } else if (state.status == SignUpStatus.success) {
+        } else if (state.status == SignUpStatus.success && state.user != null) {
+          context.read<AuthCubit>().setAuthenticatedUser(state.user!);
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Account created successfully'),
+              content: Text('Owner account created successfully'),
               backgroundColor: AppColors.success,
             ),
+          );
+          Navigator.of(context).pushNamedAndRemoveUntil(
+            AppRoutes.mainShell,
+            (_) => false,
           );
         }
       },

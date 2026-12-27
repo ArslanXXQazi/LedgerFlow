@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../features/auth/models/user_model.dart';
+
 enum SignUpStatus { initial, loading, success, failure }
 
 class SignUpState extends Equatable {
@@ -8,18 +10,21 @@ class SignUpState extends Equatable {
     this.isPasswordVisible = false,
     this.isConfirmPasswordVisible = false,
     this.errorMessage,
+    this.user,
   });
 
   final SignUpStatus status;
   final bool isPasswordVisible;
   final bool isConfirmPasswordVisible;
   final String? errorMessage;
+  final UserModel? user;
 
   SignUpState copyWith({
     SignUpStatus? status,
     bool? isPasswordVisible,
     bool? isConfirmPasswordVisible,
     String? errorMessage,
+    UserModel? user,
     bool clearError = false,
   }) {
     return SignUpState(
@@ -28,6 +33,7 @@ class SignUpState extends Equatable {
       isConfirmPasswordVisible:
           isConfirmPasswordVisible ?? this.isConfirmPasswordVisible,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      user: user ?? this.user,
     );
   }
 
@@ -37,5 +43,6 @@ class SignUpState extends Equatable {
         isPasswordVisible,
         isConfirmPasswordVisible,
         errorMessage,
+        user,
       ];
 }
