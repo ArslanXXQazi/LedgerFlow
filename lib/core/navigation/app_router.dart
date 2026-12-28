@@ -53,7 +53,7 @@ class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => BlocProvider(
-            create: (_) => OnboardingCubit(),
+            create: (_) => OnboardingCubit()..loadSlides(),
             child: const OnboardingView(),
           ),
         );
