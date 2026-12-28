@@ -41,7 +41,7 @@ final class ProductFormError extends ProductFormState {
 
 class ProductFormCubit extends Cubit<ProductFormState> {
   ProductFormCubit({ProductRepository? repository})
-      : _repository = repository ?? MockProductRepository(),
+      : _repository = repository ?? ApiProductRepository(),
         super(const ProductFormInitial());
 
   final ProductRepository _repository;

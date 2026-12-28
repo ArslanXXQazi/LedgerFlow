@@ -68,7 +68,7 @@ final class OrdersError extends OrdersState {
 
 class OrdersCubit extends Cubit<OrdersState> {
   OrdersCubit({OrderRepository? repository})
-      : _repository = repository ?? MockOrderRepository(),
+      : _repository = repository ?? ApiOrderRepository(),
         super(const OrdersInitial()) {
     _unsubscribe = DataSyncBus.instance.subscribe(
       {SyncEvent.orders},

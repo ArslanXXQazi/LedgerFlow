@@ -65,7 +65,7 @@ final class StaffError extends StaffState {
 
 class StaffCubit extends Cubit<StaffState> {
   StaffCubit({StaffRepository? repository})
-      : _repository = repository ?? MockStaffRepository(),
+      : _repository = repository ?? ApiStaffRepository(),
         super(const StaffInitial()) {
     _unsubscribe = DataSyncBus.instance.subscribe(
       {SyncEvent.staff},

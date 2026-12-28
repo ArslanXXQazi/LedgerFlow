@@ -40,7 +40,7 @@ final class AddPaymentError extends AddPaymentState {
 
 class AddPaymentCubit extends Cubit<AddPaymentState> {
   AddPaymentCubit({PaymentRepository? repository})
-      : _repository = repository ?? MockPaymentRepository(),
+      : _repository = repository ?? ApiPaymentRepository(),
         super(const AddPaymentInitial());
 
   final PaymentRepository _repository;

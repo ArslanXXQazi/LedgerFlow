@@ -70,7 +70,7 @@ class CustomerLedgerCubit extends Cubit<CustomerLedgerState> {
   CustomerLedgerCubit({
     required this.customerId,
     CustomerRepository? repository,
-  })  : _repository = repository ?? MockCustomerRepository(),
+  })  : _repository = repository ?? ApiCustomerRepository(),
         super(const CustomerLedgerInitial()) {
     _unsubscribe = DataSyncBus.instance.subscribe(
       {SyncEvent.customers, SyncEvent.orders, SyncEvent.payments},

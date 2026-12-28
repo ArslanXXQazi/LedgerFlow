@@ -41,7 +41,7 @@ final class CustomerFormError extends CustomerFormState {
 
 class CustomerFormCubit extends Cubit<CustomerFormState> {
   CustomerFormCubit({CustomerRepository? repository})
-      : _repository = repository ?? MockCustomerRepository(),
+      : _repository = repository ?? ApiCustomerRepository(),
         super(const CustomerFormInitial());
 
   final CustomerRepository _repository;

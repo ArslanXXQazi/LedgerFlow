@@ -1,12 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/errors/app_exception.dart';
+import '../../features/auth/repositories/api_auth_repository.dart';
 import '../../features/auth/repositories/auth_repository.dart';
 import 'sign_in_state.dart';
 
 class SignInCubit extends Cubit<SignInState> {
   SignInCubit({AuthRepository? repository})
-      : _repository = repository ?? MockAuthRepository(),
+      : _repository = repository ?? ApiAuthRepository(),
         super(const SignInState());
 
   final AuthRepository _repository;

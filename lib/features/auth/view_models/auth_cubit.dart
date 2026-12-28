@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../models/user_model.dart';
+import '../repositories/api_auth_repository.dart';
 import '../repositories/auth_repository.dart';
 
 sealed class AuthState extends Equatable {
@@ -44,7 +45,7 @@ final class AuthError extends AuthState {
 
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit({AuthRepository? repository})
-      : _repository = repository ?? MockAuthRepository(),
+      : _repository = repository ?? ApiAuthRepository(),
         super(const AuthInitial());
 
   final AuthRepository _repository;

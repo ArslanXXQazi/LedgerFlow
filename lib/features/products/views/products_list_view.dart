@@ -23,7 +23,7 @@ class ProductsListView extends StatefulWidget {
 
 class _ProductsListViewState extends State<ProductsListView> {
   final _searchController = TextEditingController();
-  final _productRepo = MockProductRepository();
+  final _productRepo = ApiProductRepository();
 
   @override
   void dispose() {
@@ -108,6 +108,7 @@ class _ProductsListViewState extends State<ProductsListView> {
       ),
       floatingActionButton: isOwner
           ? FloatingActionButton.extended(
+              heroTag: 'fab_products',
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               onPressed: () =>

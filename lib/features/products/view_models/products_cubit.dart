@@ -77,7 +77,7 @@ final class ProductsError extends ProductsState {
 
 class ProductsCubit extends Cubit<ProductsState> {
   ProductsCubit({ProductRepository? repository})
-      : _repository = repository ?? MockProductRepository(),
+      : _repository = repository ?? ApiProductRepository(),
         super(const ProductsInitial()) {
     _unsubscribe = DataSyncBus.instance.subscribe(
       {SyncEvent.products},

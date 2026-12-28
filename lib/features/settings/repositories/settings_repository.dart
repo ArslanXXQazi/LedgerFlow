@@ -1,18 +1,16 @@
-import '../../../core/mock_data/mock_database.dart';
+import '../../../core/config/api_config.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/utils/data_sync_bus.dart';
 
+/// REST endpoint (Owner only):
+/// - POST /api/settings/reset
 class SettingsRepository {
-  SettingsRepository({MockDatabase? db}) : _db = db ?? MockDatabase.instance;
+  SettingsRepository({ApiClient? client}) : _client = client ?? ApiClient();
 
-  final MockDatabase _db;
+  final ApiClient _client;
 
-  bool get simulateNetworkError => _db.simulateNetworkError;
-
-  void setSimulateNetworkError(bool enabled) {
-    _db.simulateNetworkError = enabled;
-  }
-
-  Future<void> resetDemoData() async {
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    _db.resetDemoData();
+  Future<void> clearBusinessData() async {
+    await _client.post(ApiConfig.settingsResetPath);
+    DataSyncBus.instance.notify({SyncEvent.all});
   }
 }

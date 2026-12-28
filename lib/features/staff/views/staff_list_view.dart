@@ -19,6 +19,7 @@ class StaffListView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const CustomText.title('Staff Management')),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab_staff',
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.person_add_alt_1_rounded),

@@ -45,7 +45,7 @@ final class ReportsError extends ReportsState {
 
 class ReportsCubit extends Cubit<ReportsState> {
   ReportsCubit({ReportRepository? repository})
-      : _repository = repository ?? MockReportRepository(),
+      : _repository = repository ?? ApiReportRepository(),
         super(const ReportsInitial()) {
     _unsubscribe = DataSyncBus.instance.subscribe(
       {SyncEvent.reports},

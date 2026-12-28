@@ -117,7 +117,7 @@ class MoreMenuView extends StatelessWidget {
             iconColor: AppColors.textPrimary,
             iconBg: AppColors.surfaceMuted,
             title: 'Profile & Settings',
-            subtitle: 'Simulate network errors, reset demo data & sign out',
+            subtitle: 'Server info, clear business data & sign out',
             onTap: () => Navigator.of(context).pushNamed(AppRoutes.settings),
           ),
         ],

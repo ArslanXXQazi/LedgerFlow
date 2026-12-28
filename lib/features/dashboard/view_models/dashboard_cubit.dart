@@ -41,7 +41,7 @@ final class DashboardError extends DashboardState {
 
 class DashboardCubit extends Cubit<DashboardState> {
   DashboardCubit({DashboardRepository? repository})
-      : _repository = repository ?? MockDashboardRepository(),
+      : _repository = repository ?? ApiDashboardRepository(),
         super(const DashboardInitial()) {
     _unsubscribe = DataSyncBus.instance.subscribe(
       {SyncEvent.dashboard},

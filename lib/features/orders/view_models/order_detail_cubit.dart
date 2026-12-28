@@ -72,7 +72,7 @@ class OrderDetailCubit extends Cubit<OrderDetailState> {
   OrderDetailCubit({
     required this.orderId,
     OrderRepository? repository,
-  })  : _repository = repository ?? MockOrderRepository(),
+  })  : _repository = repository ?? ApiOrderRepository(),
         super(const OrderDetailInitial()) {
     _unsubscribe = DataSyncBus.instance.subscribe(
       {SyncEvent.orders, SyncEvent.payments},

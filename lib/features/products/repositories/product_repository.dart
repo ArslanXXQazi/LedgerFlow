@@ -1,5 +1,5 @@
-import '../../../core/errors/app_exception.dart';
-import '../../../core/mock_data/mock_database.dart';
+import '../../../core/config/api_config.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/utils/data_sync_bus.dart';
 import '../models/product_model.dart';
 import '../models/stock_movement_model.dart';
@@ -20,14 +20,16 @@ class PaginatedProducts {
   final int page;
 }
 
-/// Future REST endpoints (Node.js / Express):
-/// - GET    /api/products?search=&category=&lowStock=&includeInactive=&page=1&limit=8
+/// REST endpoints (Node.js / Express):
+/// - GET    /api/products
+/// - GET    /api/products/active
 /// - GET    /api/products/:id
 /// - GET    /api/products/:id/stock-movements
-/// - POST   /api/products                 (Owner only)
-/// - PUT    /api/products/:id             (Owner only; logs price_changed)
-/// - POST   /api/products/:id/adjust-stock (Owner only)
-/// - PATCH  /api/products/:id/status      (Owner only; soft delete/restore)
+/// - POST   /api/products                 (Owner)
+/// - PUT    /api/products/:id             (Owner)
+/// - POST   /api/products/:id/adjust-stock (Owner)
+/// - PATCH  /api/products/:id/status      (Owner)
+/// - DELETE /api/products/:id             (Owner)
 abstract class ProductRepository {
   Future<PaginatedProducts> getProducts({
     String search = '',
@@ -77,12 +79,21 @@ abstract class ProductRepository {
     required String productId,
     required bool isActive,
   });
+
+  Future<void> deleteProduct(String productId);
 }
 
-class MockProductRepository implements ProductRepository {
-  MockProductRepository({MockDatabase? db}) : _db = db ?? MockDatabase.instance;
+class ApiProductRepository implements ProductRepository {
+  ApiProductRepository({ApiClient? client}) : _client = client ?? ApiClient();
 
-  final MockDatabase _db;
+  final ApiClient _client;
+
+  void _notifyChanged() => DataSyncBus.instance.notify({
+        SyncEvent.products,
+        SyncEvent.dashboard,
+        SyncEvent.reports,
+        SyncEvent.auditLogs,
+      });
 
   @override
   Future<PaginatedProducts> getProducts({
@@ -93,69 +104,55 @@ class MockProductRepository implements ProductRepository {
     int page = 1,
     int limit = 8,
   }) async {
-    // GET /api/products
-    await _db.simulateRequest(minMs: 350, maxMs: 650);
-    final user = _db.requireAuthenticatedUser();
-    final allowInactive = includeInactive && user.isOwner;
-    final query = search.trim().toLowerCase();
-
-    var list = _db.rawProducts.where((p) {
-      if (!allowInactive && !p.isActive) return false;
-      if (category != 'All' && p.category != category) return false;
-      if (lowStockOnly && !p.needsAlert) return false;
-      if (query.isNotEmpty) {
-        final matchName = p.name.toLowerCase().contains(query);
-        final matchSku = p.sku.toLowerCase().contains(query);
-        if (!matchName && !matchSku) return false;
-      }
-      return true;
-    }).toList()
-      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-
-    final total = list.length;
-    final end = (page * limit).clamp(0, total);
-    final items = list.take(end).map((p) => p.copyWith()).toList();
+    final res = await _client.get(
+      ApiConfig.productsPath,
+      query: {
+        'search': search,
+        'category': category,
+        'lowStock': '$lowStockOnly',
+        'includeInactive': '$includeInactive',
+        'page': '$page',
+        'limit': '$limit',
+      },
+    );
+    final data = (res['data'] as Map<String, dynamic>?) ?? const {};
+    final rawItems = (data['items'] as List<dynamic>?) ?? const [];
     return PaginatedProducts(
-      items: items,
-      totalCount: total,
-      hasMore: end < total,
-      page: page,
+      items: rawItems
+          .map((e) => ProductModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      totalCount: (data['total_count'] as num?)?.toInt() ?? 0,
+      hasMore: data['has_more'] as bool? ?? false,
+      page: (data['page'] as num?)?.toInt() ?? page,
     );
   }
 
   @override
   Future<List<ProductModel>> getActiveProducts() async {
-    await _db.simulateRequest(minMs: 250, maxMs: 450);
-    _db.requireAuthenticatedUser();
-    return _db.rawProducts
-        .where((p) => p.isActive)
-        .map((p) => p.copyWith())
-        .toList()
-      ..sort((a, b) => a.name.compareTo(b.name));
+    final res = await _client.get('${ApiConfig.productsPath}/active');
+    final raw = (res['data'] as List<dynamic>?) ?? const [];
+    return raw
+        .map((e) => ProductModel.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   @override
   Future<ProductModel> getProductById(String id) async {
-    // GET /api/products/:id
-    await _db.simulateRequest(minMs: 250, maxMs: 500);
-    _db.requireAuthenticatedUser();
-    final idx = _db.rawProducts.indexWhere((p) => p.id == id);
-    if (idx == -1) {
-      throw AppException.notFound('Product not found.');
-    }
-    return _db.rawProducts[idx].copyWith();
+    final res = await _client.get('${ApiConfig.productsPath}/$id');
+    return ProductModel.fromJson(
+      (res['data'] as Map<String, dynamic>?) ?? const {},
+    );
   }
 
   @override
   Future<List<StockMovementModel>> getStockMovements(String productId) async {
-    // GET /api/products/:id/stock-movements
-    await _db.simulateRequest(minMs: 250, maxMs: 500);
-    _db.requireAuthenticatedUser();
-    final list = _db.rawStockMovements
-        .where((m) => m.productId == productId)
-        .toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return list;
+    final res = await _client.get(
+      '${ApiConfig.productsPath}/$productId/stock-movements',
+    );
+    final raw = (res['data'] as List<dynamic>?) ?? const [];
+    return raw
+        .map((e) => StockMovementModel.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   @override
@@ -171,67 +168,25 @@ class MockProductRepository implements ProductRepository {
     String iconName = 'inventory_2',
     int colorHex = 0xFF0F766E,
   }) async {
-    // POST /api/products
-    await _db.simulateRequest(minMs: 500, maxMs: 800);
-    final owner = _db.requireOwner();
-
-    final trimmedSku = sku.trim().toUpperCase();
-    final skuExists = _db.rawProducts.any(
-      (p) => p.sku.toUpperCase() == trimmedSku,
+    final res = await _client.post(
+      ApiConfig.productsPath,
+      body: {
+        'name': name.trim(),
+        'sku': sku.trim(),
+        'category': category,
+        'price': price,
+        'stock_qty': stockQty,
+        'low_stock_threshold': lowStockThreshold,
+        'description': description.trim(),
+        'image_label': imageLabel,
+        'icon_name': iconName,
+        'color_hex': colorHex,
+      },
     );
-    if (skuExists) {
-      throw AppException.conflict('A product with SKU "$trimmedSku" already exists.');
-    }
-    if (price <= 0) {
-      throw AppException.badRequest('Price must be greater than 0.');
-    }
-    if (stockQty < 0) {
-      throw AppException.badRequest('Initial stock cannot be negative.');
-    }
-
-    final product = ProductModel(
-      id: _db.nextId('p'),
-      name: name.trim(),
-      sku: trimmedSku,
-      category: category,
-      price: price,
-      stockQty: stockQty,
-      lowStockThreshold: lowStockThreshold,
-      description: description.trim(),
-      imageLabel: imageLabel,
-      iconName: iconName,
-      colorHex: colorHex,
-      isActive: true,
-      updatedAt: DateTime.now(),
+    _notifyChanged();
+    return ProductModel.fromJson(
+      (res['data'] as Map<String, dynamic>?) ?? const {},
     );
-
-    _db.rawProducts.insert(0, product);
-    if (stockQty > 0) {
-      _db.addStockMovement(
-        productId: product.id,
-        productName: product.name,
-        type: StockMovementType.restock,
-        qtyDelta: stockQty,
-        previousQty: 0,
-        newQty: stockQty,
-        user: owner,
-        note: 'Opening stock added on product creation.',
-      );
-    }
-    _db.addAuditLog(
-      action: 'product_created',
-      entityType: 'product',
-      entityId: product.id,
-      summary: 'Created product ${product.name} (${product.sku}).',
-      user: owner,
-    );
-    DataSyncBus.instance.notify({
-      SyncEvent.products,
-      SyncEvent.dashboard,
-      SyncEvent.reports,
-      SyncEvent.auditLogs,
-    });
-    return product.copyWith();
   }
 
   @override
@@ -245,63 +200,22 @@ class MockProductRepository implements ProductRepository {
     String description = '',
     String? imageLabel,
   }) async {
-    // PUT /api/products/:id
-    await _db.simulateRequest(minMs: 500, maxMs: 800);
-    final owner = _db.requireOwner();
-
-    final idx = _db.rawProducts.indexWhere((p) => p.id == id);
-    if (idx == -1) throw AppException.notFound('Product not found.');
-
-    final existing = _db.rawProducts[idx];
-    final trimmedSku = sku.trim().toUpperCase();
-    final duplicate = _db.rawProducts.any(
-      (p) => p.id != id && p.sku.toUpperCase() == trimmedSku,
+    final res = await _client.put(
+      '${ApiConfig.productsPath}/$id',
+      body: {
+        'name': name.trim(),
+        'sku': sku.trim(),
+        'category': category,
+        'price': price,
+        'low_stock_threshold': lowStockThreshold,
+        'description': description.trim(),
+        'image_label': ?imageLabel,
+      },
     );
-    if (duplicate) {
-      throw AppException.conflict('SKU "$trimmedSku" is already in use.');
-    }
-    if (price <= 0) {
-      throw AppException.badRequest('Price must be greater than 0.');
-    }
-
-    final updated = existing.copyWith(
-      name: name.trim(),
-      sku: trimmedSku,
-      category: category,
-      price: price,
-      lowStockThreshold: lowStockThreshold,
-      description: description.trim(),
-      imageLabel: imageLabel ?? existing.imageLabel,
-      updatedAt: DateTime.now(),
+    _notifyChanged();
+    return ProductModel.fromJson(
+      (res['data'] as Map<String, dynamic>?) ?? const {},
     );
-    _db.rawProducts[idx] = updated;
-
-    if (existing.price != updated.price) {
-      _db.addAuditLog(
-        action: 'price_changed',
-        entityType: 'product',
-        entityId: updated.id,
-        summary:
-            '${updated.name} price changed from Rs. ${existing.price.round()} to Rs. ${updated.price.round()}.',
-        user: owner,
-      );
-    } else {
-      _db.addAuditLog(
-        action: 'product_updated',
-        entityType: 'product',
-        entityId: updated.id,
-        summary: 'Updated product details for ${updated.name}.',
-        user: owner,
-      );
-    }
-
-    DataSyncBus.instance.notify({
-      SyncEvent.products,
-      SyncEvent.dashboard,
-      SyncEvent.reports,
-      SyncEvent.auditLogs,
-    });
-    return updated.copyWith();
   }
 
   @override
@@ -311,69 +225,18 @@ class MockProductRepository implements ProductRepository {
     required int quantity,
     String note = '',
   }) async {
-    // POST /api/products/:id/adjust-stock
-    await _db.simulateRequest(minMs: 450, maxMs: 750);
-    final owner = _db.requireOwner();
-
-    final idx = _db.rawProducts.indexWhere((p) => p.id == productId);
-    if (idx == -1) throw AppException.notFound('Product not found.');
-    if (mode != StockAdjustMode.setExact && quantity <= 0) {
-      throw AppException.badRequest('Quantity must be greater than 0.');
-    }
-    if (mode == StockAdjustMode.setExact && quantity < 0) {
-      throw AppException.badRequest('Stock cannot be negative.');
-    }
-
-    final existing = _db.rawProducts[idx];
-    final int newQty = switch (mode) {
-      StockAdjustMode.restock => existing.stockQty + quantity,
-      StockAdjustMode.remove => existing.stockQty - quantity,
-      StockAdjustMode.setExact => quantity,
-    };
-
-    if (newQty < 0) {
-      throw AppException.badRequest(
-        'Stock cannot become negative. Available: ${existing.stockQty}.',
-      );
-    }
-
-    final delta = newQty - existing.stockQty;
-    final updated = existing.copyWith(
-      stockQty: newQty,
-      updatedAt: DateTime.now(),
+    final res = await _client.post(
+      '${ApiConfig.productsPath}/$productId/adjust-stock',
+      body: {
+        'mode': mode.name,
+        'quantity': quantity,
+        'note': note.trim(),
+      },
     );
-    _db.rawProducts[idx] = updated;
-
-    final type = mode == StockAdjustMode.restock
-        ? StockMovementType.restock
-        : StockMovementType.adjustment;
-    final trimmedNote = note.trim();
-    _db.addStockMovement(
-      productId: updated.id,
-      productName: updated.name,
-      type: type,
-      qtyDelta: delta,
-      previousQty: existing.stockQty,
-      newQty: newQty,
-      user: owner,
-      note: trimmedNote.isEmpty ? 'Manual ${mode.name} update.' : trimmedNote,
+    _notifyChanged();
+    return ProductModel.fromJson(
+      (res['data'] as Map<String, dynamic>?) ?? const {},
     );
-    _db.addAuditLog(
-      action: mode == StockAdjustMode.restock ? 'restock' : 'stock_adjusted',
-      entityType: 'product',
-      entityId: updated.id,
-      summary:
-          '${updated.name} stock ${delta >= 0 ? '+$delta' : '$delta'} (${existing.stockQty} → $newQty).',
-      user: owner,
-    );
-
-    DataSyncBus.instance.notify({
-      SyncEvent.products,
-      SyncEvent.dashboard,
-      SyncEvent.reports,
-      SyncEvent.auditLogs,
-    });
-    return updated.copyWith();
   }
 
   @override
@@ -381,34 +244,19 @@ class MockProductRepository implements ProductRepository {
     required String productId,
     required bool isActive,
   }) async {
-    // PATCH /api/products/:id/status
-    await _db.simulateRequest(minMs: 400, maxMs: 700);
-    final owner = _db.requireOwner();
-
-    final idx = _db.rawProducts.indexWhere((p) => p.id == productId);
-    if (idx == -1) throw AppException.notFound('Product not found.');
-
-    final existing = _db.rawProducts[idx];
-    final updated = existing.copyWith(
-      isActive: isActive,
-      updatedAt: DateTime.now(),
+    final res = await _client.patch(
+      '${ApiConfig.productsPath}/$productId/status',
+      body: {'is_active': isActive},
     );
-    _db.rawProducts[idx] = updated;
-
-    _db.addAuditLog(
-      action: isActive ? 'product_restored' : 'product_deactivated',
-      entityType: 'product',
-      entityId: updated.id,
-      summary:
-          '${isActive ? 'Restored' : 'Deactivated'} product ${updated.name}.',
-      user: owner,
+    _notifyChanged();
+    return ProductModel.fromJson(
+      (res['data'] as Map<String, dynamic>?) ?? const {},
     );
-    DataSyncBus.instance.notify({
-      SyncEvent.products,
-      SyncEvent.dashboard,
-      SyncEvent.reports,
-      SyncEvent.auditLogs,
-    });
-    return updated.copyWith();
+  }
+
+  @override
+  Future<void> deleteProduct(String productId) async {
+    await _client.delete('${ApiConfig.productsPath}/$productId');
+    _notifyChanged();
   }
 }

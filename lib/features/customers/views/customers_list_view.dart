@@ -36,6 +36,7 @@ class _CustomersListViewState extends State<CustomersListView> {
         title: const CustomText.title('Customers & Ledger'),
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab_customers',
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         onPressed: () =>

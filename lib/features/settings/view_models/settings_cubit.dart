@@ -1,52 +1,62 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/errors/app_exception.dart';
 import '../repositories/settings_repository.dart';
 
 sealed class SettingsState extends Equatable {
-  const SettingsState({required this.simulateNetworkError});
-
-  final bool simulateNetworkError;
+  const SettingsState();
 
   @override
-  List<Object?> get props => [simulateNetworkError];
+  List<Object?> get props => [];
 }
 
 final class SettingsReady extends SettingsState {
-  const SettingsReady({required super.simulateNetworkError});
+  const SettingsReady();
 }
 
 final class SettingsResetting extends SettingsState {
-  const SettingsResetting({required super.simulateNetworkError});
+  const SettingsResetting();
 }
 
 final class SettingsResetSuccess extends SettingsState {
-  const SettingsResetSuccess({required super.simulateNetworkError});
+  const SettingsResetSuccess();
+}
+
+final class SettingsError extends SettingsState {
+  const SettingsError(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
 }
 
 class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit({SettingsRepository? repository})
       : _repository = repository ?? SettingsRepository(),
-        super(
-          SettingsReady(
-            simulateNetworkError:
-                (repository ?? SettingsRepository()).simulateNetworkError,
-          ),
-        );
+        super(const SettingsReady());
 
   final SettingsRepository _repository;
 
-  void toggleSimulateNetworkError(bool enabled) {
-    _repository.setSimulateNetworkError(enabled);
-    emit(SettingsReady(simulateNetworkError: enabled));
-  }
-
-  Future<void> resetDemoData() async {
-    emit(SettingsResetting(simulateNetworkError: state.simulateNetworkError));
-    await _repository.resetDemoData();
-    if (!isClosed) {
-      emit(const SettingsResetSuccess(simulateNetworkError: false));
-      emit(const SettingsReady(simulateNetworkError: false));
+  Future<void> clearBusinessData() async {
+    emit(const SettingsResetting());
+    try {
+      await _repository.clearBusinessData();
+      if (!isClosed) {
+        emit(const SettingsResetSuccess());
+        emit(const SettingsReady());
+      }
+    } on AppException catch (e) {
+      if (!isClosed) {
+        emit(SettingsError(e.message));
+        emit(const SettingsReady());
+      }
+    } catch (_) {
+      if (!isClosed) {
+        emit(const SettingsError('Failed to clear business data.'));
+        emit(const SettingsReady());
+      }
     }
   }
 }

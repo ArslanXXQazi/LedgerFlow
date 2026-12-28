@@ -50,7 +50,7 @@ final class AuditLogsError extends AuditLogsState {
 
 class AuditLogsCubit extends Cubit<AuditLogsState> {
   AuditLogsCubit({AuditLogRepository? repository})
-      : _repository = repository ?? MockAuditLogRepository(),
+      : _repository = repository ?? ApiAuditLogRepository(),
         super(const AuditLogsInitial()) {
     _unsubscribe = DataSyncBus.instance.subscribe(
       {SyncEvent.auditLogs},

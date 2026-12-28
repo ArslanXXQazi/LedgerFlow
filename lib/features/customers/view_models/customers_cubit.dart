@@ -50,7 +50,7 @@ final class CustomersError extends CustomersState {
 
 class CustomersCubit extends Cubit<CustomersState> {
   CustomersCubit({CustomerRepository? repository})
-      : _repository = repository ?? MockCustomerRepository(),
+      : _repository = repository ?? ApiCustomerRepository(),
         super(const CustomersInitial()) {
     _unsubscribe = DataSyncBus.instance.subscribe(
       {SyncEvent.customers},

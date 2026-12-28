@@ -72,7 +72,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
   ProductDetailCubit({
     required this.productId,
     ProductRepository? repository,
-  })  : _repository = repository ?? MockProductRepository(),
+  })  : _repository = repository ?? ApiProductRepository(),
         super(const ProductDetailInitial()) {
     _unsubscribe = DataSyncBus.instance.subscribe(
       {SyncEvent.products},

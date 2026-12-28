@@ -121,9 +121,9 @@ class CreateOrderCubit extends Cubit<CreateOrderState> {
     OrderRepository? orderRepo,
     CustomerRepository? customerRepo,
     ProductRepository? productRepo,
-  })  : _orderRepo = orderRepo ?? MockOrderRepository(),
-        _customerRepo = customerRepo ?? MockCustomerRepository(),
-        _productRepo = productRepo ?? MockProductRepository(),
+  })  : _orderRepo = orderRepo ?? ApiOrderRepository(),
+        _customerRepo = customerRepo ?? ApiCustomerRepository(),
+        _productRepo = productRepo ?? ApiProductRepository(),
         super(const CreateOrderLoading());
 
   final String? initialCustomerId;

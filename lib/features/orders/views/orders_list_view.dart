@@ -37,6 +37,7 @@ class _OrdersListViewState extends State<OrdersListView> {
         title: const CustomText.title('Orders'),
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab_orders',
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         onPressed: () => Navigator.of(context).pushNamed(AppRoutes.createOrder),

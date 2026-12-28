@@ -53,7 +53,7 @@ final class PaymentsError extends PaymentsState {
 
 class PaymentsCubit extends Cubit<PaymentsState> {
   PaymentsCubit({PaymentRepository? repository})
-      : _repository = repository ?? MockPaymentRepository(),
+      : _repository = repository ?? ApiPaymentRepository(),
         super(const PaymentsInitial()) {
     _unsubscribe = DataSyncBus.instance.subscribe(
       {SyncEvent.payments},
