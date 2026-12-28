@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LedgerFlow — Testing Guide (Roman Urdu)</title>
+  <style>
+    :root {
+      --primary: #0F766E;
+      --primary-dark: #115E59;
+      --primary-light: #CCFBF1;
+      --primary-soft: #F0FDFA;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --body: #334155;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --success: #16A34A;
+      --success-bg: #DCFCE7;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --danger: #DC2626;
+      --danger-bg: #FEE2E2;
+      --info: #2563EB;
+      --info-bg: #DBEAFE;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--body);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(135deg, #0D9488 0%, #0F766E 55%, #115E59 100%);
+      color: #FFFFFF;
+      padding: 18px 24px;
+      box-shadow: 0 6px 24px rgba(15, 118, 110, 0.28);
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-white {
+      background: #FFFFFF;
+      color: var(--primary-dark);
+    }
+
+    .btn-white:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1020px;
+      margin: 26px auto 60px;
+      padding: 0 20px;
+    }
+
+    /* Progress Card */
+    .progress-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .progress-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .progress-stats {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .progress-track {
+      height: 14px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #14B8A6, #0F766E);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--body);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    /* Section Card */
+    .section {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--primary-soft);
+    }
+
+    .section-num {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 16px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .section h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .summary-box {
+      background: var(--primary-soft);
+      border: 1px solid #99F6E4;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .summary-box h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .summary-box p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--body);
+    }
+
+    /* Callouts */
+    .callout {
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin: 14px 0 4px;
+      font-size: 15px;
+      border-left: 5px solid;
+    }
+
+    .callout-info {
+      background: var(--info-bg);
+      border-color: var(--info);
+      color: #1E3A8A;
+    }
+
+    .callout-warn {
+      background: var(--warning-bg);
+      border-color: #D97706;
+      color: #78350F;
+    }
+
+    /* Pills / inline highlights instead of backticks */
+    .pill {
+      display: inline-block;
+      background: #F1F5F9;
+      color: #0F172A;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill-teal {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-color: #5EEAD4;
+    }
+
+    .pill-green {
+      background: var(--success-bg);
+      color: #166534;
+      border-color: #86EFAC;
+    }
+
+    .pill-red {
+      background: var(--danger-bg);
+      color: #991B1B;
+      border-color: #FCA5A5;
+    }
+
+    .pill-amber {
+      background: var(--warning-bg);
+      color: #92400E;
+      border-color: #FCD34D;
+    }
+
+    .pill-blue {
+      background: var(--info-bg);
+      color: #1E40AF;
+      border-color: #93C5FD;
+    }
+
+    /* Checklists */
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #FFFFFF;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .check-item:hover {
+      border-color: #99F6E4;
+      background: #FAFFFE;
+    }
+
+    .check-item.done {
+      background: #F0FDF4;
+      border-color: #86EFAC;
+    }
+
+    .check-item.done .check-text {
+      color: #475569;
+    }
+
+    .check-item.done .check-title {
+      text-decoration: line-through;
+      color: #15803D;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 3px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .check-text {
+      font-size: 15.5px;
+      color: var(--body);
+    }
+
+    .sublist {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 15px;
+    }
+
+    .sublist li {
+      margin-bottom: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    thead {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #F8FAFC;
+    }
+
+    select, input[type="text"].note-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      font-size: 14.5px;
+      font-family: inherit;
+      background: #FFFFFF;
+      color: var(--text);
+    }
+
+    select.status-pass {
+      background: var(--success-bg);
+      color: #166534;
+      border-color: #86EFAC;
+      font-weight: 700;
+    }
+
+    select.status-fail {
+      background: var(--danger-bg);
+      color: #991B1B;
+      border-color: #FCA5A5;
+      font-weight: 700;
+    }
+
+    .hidden-by-filter {
+      display: none !important;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 32px;
+    }
+
+    /* Print / PDF Styles */
+    @media print {
+      body {
+        background: #FFFFFF;
+        font-size: 12.5px;
+      }
+      .topbar {
+        position: static;
+        background: #0F766E !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        box-shadow: none;
+      }
+      .topbar-actions, .filters {
+        display: none !important;
+      }
+      .section, .progress-card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      .check-item {
+        break-inside: avoid;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .section {
+        padding: 18px 16px;
+      }
+      .section h2 {
+        font-size: 19px;
+      }
+      .brand h1 {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="6" width="18" height="13" rx="3.5" fill="white"/>
+            <path d="M7 15.5C9.5 15.2 11 11.8 14.5 9.8M12 9.5H15V12.5" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="16.5" y="10.8" width="5" height="3.4" rx="1.7" fill="#14B8A6" stroke="white" stroke-width="1"/>
+          </svg>
+        </div>
+        <div>
+          <h1>LedgerFlow — Complete Testing Guide</h1>
+          <p>Smart Shop Orders, Inventory &amp; Udhaar Ledger • Roman Urdu Checklist</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-white" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn btn-ghost" onclick="resetAll()">Reset Progress</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Progress Tracker -->
+    <div class="progress-card">
+      <div class="progress-top">
+        <div class="progress-title">Aap Ki Testing Progress</div>
+        <div class="progress-stats" id="progressText">0 / 0 Steps Complete (0%)</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="filters">
+        <button class="chip active" data-filter="all" onclick="setFilter('all', this)">Sab Dikhao</button>
+        <button class="chip" data-filter="todo" onclick="setFilter('todo', this)">Sirf Baaqi (Pending)</button>
+        <button class="chip" data-filter="done" onclick="setFilter('done', this)">Sirf Complete</button>
+      </div>
+    </div>
+
+    <!-- 1. Summary -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2>Shortcut Summary: LedgerFlow Kya Hai?</h2>
+      </div>
+      <p style="font-size:16.5px; margin-top:0;">
+        <strong>LedgerFlow</strong> ek <strong>Smart Shop Orders, Inventory aur Udhaar Ledger</strong> mobile app hai.
+        Ye dukaanon aur chotay businesses ke liye banayi gayi hai jahan roz ke orders, stock, customers ka udhaar (dues),
+        payments aur staff ke permissions ko ek hi clean jagah par manage karna hota hai.
+      </p>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <h3>App Ka Maqsad</h3>
+          <p>Register aur parchi ki jagah real-time orders, digital invoices, low-stock alerts aur zero missed dues.</p>
+        </div>
+        <div class="summary-box">
+          <h3>Frontend (Mobile App)</h3>
+          <p>Flutter + Cubit (MVVM). Ab app mein koi dummy data nahi hai — saara data live backend API se aata hai.</p>
+        </div>
+        <div class="summary-box">
+          <h3>Backend (Laptop Server)</h3>
+          <p>Node.js + Express 5 + JWT + bcrypt. Saara data server ki <strong>storage/db.json</strong> file mein save hota hai.</p>
+        </div>
+        <div class="summary-box">
+          <h3>Local Login Memory</h3>
+          <p>SharedPreferences mein token, user ID aur onboarding status save rehta hai taake bar bar login na karna pare.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-info">
+        <strong>Auto-Save Feature:</strong> Neeche jis checkbox par aap click karenge ya table mein jo notes likhenge,
+        wo aap ke Google Chrome mein khud save ho jayega. Page close ya refresh karne se progress zaya nahi hogi.
+      </div>
+    </section>
+
+    <!-- 2. Setup -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2>Test Shuru Karne Se Pehle (Setup &amp; Demo Accounts)</h2>
+      </div>
+
+      <ul class="checklist">
+        <li class="check-item" data-id="s2-1">
+          <input type="checkbox" id="s2-1" />
+          <div class="check-content">
+            <div class="check-title">2.1 Backend Server Check</div>
+            <div class="check-text">Laptop aur phone (<span class="pill">V2061</span>) ek hi Wi-Fi par hon, aur PM2 mein backend online ho:
+              <ul class="sublist">
+                <li>PowerShell folder: <span class="pill">D:\Flutter Projects\LedgerFlow-Backend</span></li>
+                <li>Status command: <span class="pill pill-teal">pm2.cmd status</span></li>
+                <li>Current App Server URL: <span class="pill pill-blue">http://192.168.100.16:5000</span></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s2-2">
+          <input type="checkbox" id="s2-2" />
+          <div class="check-content">
+            <div class="check-title">2.2 Fresh Run (Stop + Run)</div>
+            <div class="check-text">Naye app icon aur login persistence ko test karne ke liye Hot Restart nahi, balke app ko <strong>Stop kar ke dobara Run</strong> karein.</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Email</th>
+              <th>Password</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill pill-teal">OWNER</span></td>
+              <td><strong>owner@ledgerflow.app</strong></td>
+              <td><strong>123456</strong></td>
+              <td>Active (Arsalan Qazi)</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-blue">STAFF</span></td>
+              <td><strong>staff@ledgerflow.app</strong></td>
+              <td><strong>123456</strong></td>
+              <td>Active (Bilal Ahmed)</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-red">INACTIVE</span></td>
+              <td><strong>inactive@ledgerflow.app</strong></td>
+              <td><strong>123456</strong></td>
+              <td>Blocked (Login allow nahi hoga)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-warn">
+        <strong>Note:</strong> Fresh backend mein products, customers, orders aur payments <strong>0 (khaali)</strong> se start hote hain. Testing mein jo data aap add karenge wo real server par save hoga.
+      </div>
+    </section>
+
+    <!-- 3. Icon, Splash & Onboarding -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2>App Icon, Splash &amp; Onboarding</h2>
+      </div>
+      <ul class="checklist">
+        <li class="check-item" data-id="s3-1">
+          <input type="checkbox" id="s3-1" />
+          <div class="check-content">
+            <div class="check-title">3.1 Naya App Icon aur Naam</div>
+            <div class="check-text">Phone ki home screen par check karein ke default Flutter icon ki jagah naya <strong>teal LedgerFlow wallet-flow icon</strong> aur naam <span class="pill pill-teal">LedgerFlow</span> show ho raha hai.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s3-2">
+          <input type="checkbox" id="s3-2" />
+          <div class="check-content">
+            <div class="check-title">3.2 Fresh Onboarding (Sirf Pehli Baar)</div>
+            <div class="check-text">App fresh install kar ke kholein → Splash screen (1.2s) ke baad Onboarding open ho aur slides live backend API se load hon.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s3-3">
+          <input type="checkbox" id="s3-3" />
+          <div class="check-content">
+            <div class="check-title">3.3 Teeno Slides Check Karein</div>
+            <div class="check-text">
+              <ul class="sublist">
+                <li>Slide 1: <strong>Manage Orders &amp; Stock</strong> (<span class="pill">Skip</span>, <span class="pill">Next</span>)</li>
+                <li>Slide 2: <strong>Track Dues &amp; Payments</strong> (<span class="pill">Skip</span>, <span class="pill">Next</span>)</li>
+                <li>Slide 3: <strong>Built for Owners &amp; Staff</strong> (<span class="pill pill-teal">Get Started</span>)</li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s3-4">
+          <input type="checkbox" id="s3-4" />
+          <div class="check-content">
+            <div class="check-title">3.4 Onboarding Dobara Na Aaye</div>
+            <div class="check-text"><span class="pill pill-teal">Get Started</span> ya <span class="pill">Skip</span> dabane ke baad Sign In screen khule. Ab app ko band (kill) kar ke dobara kholein → <strong>Onboarding nahi, seedha Sign In</strong> khulna chahiye.</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 4. Auth & Persistent Login -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2>Authentication &amp; Auto-Login Persistence</h2>
+      </div>
+      <ul class="checklist">
+        <li class="check-item" data-id="s4-1">
+          <input type="checkbox" id="s4-1" />
+          <div class="check-content">
+            <div class="check-title">4.1 Form Validation &amp; Password Toggle</div>
+            <div class="check-text">Khaali Email/Password par Sign In dabayein → clear validation errors aayein. Eye icon se password show/hide check karein.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s4-2">
+          <input type="checkbox" id="s4-2" />
+          <div class="check-content">
+            <div class="check-title">4.2 Inactive Account Block Check</div>
+            <div class="check-text"><span class="pill pill-red">Inactive Demo</span> chip tap kar ke Sign In dabayein → login block ho aur red error message aaye.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s4-3">
+          <input type="checkbox" id="s4-3" />
+          <div class="check-content">
+            <div class="check-title">4.3 Galat Password Test</div>
+            <div class="check-text">Sahi email ke saath galat password dalkar check karein ke clear error show hota hai.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s4-4">
+          <input type="checkbox" id="s4-4" />
+          <div class="check-content">
+            <div class="check-title">4.4 Owner Login</div>
+            <div class="check-text"><span class="pill pill-teal">Use Owner Demo</span> chip tap kar ke Sign In dabayein → button spinner chale aur Dashboard open ho jaye.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s4-5">
+          <input type="checkbox" id="s4-5" />
+          <div class="check-content">
+            <div class="check-title">4.5 Most Important: App Kill &amp; Reopen (Auto-Login)</div>
+            <div class="check-text">Login karne ke baad app ko recent apps se <strong>bilkul close (kill)</strong> karein aur dobara open karein → <strong>na Onboarding aaye, na Sign In</strong>, seedha Dashboard open hona chahiye!</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s4-6">
+          <input type="checkbox" id="s4-6" />
+          <div class="check-content">
+            <div class="check-title">4.6 Sign Up Test (Optional)</div>
+            <div class="check-text">Sign Out ke baad Sign Up par jayein aur naya Owner account bana kar check karein. Same email dobara dalne par error aaye.</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 5. Owner Dashboard -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-num">05</span>
+        <h2>Owner Dashboard</h2>
+      </div>
+      <ul class="checklist">
+        <li class="check-item" data-id="s5-1">
+          <input type="checkbox" id="s5-1" />
+          <div class="check-content">
+            <div class="check-title">5.1 Header &amp; Badge</div>
+            <div class="check-text">Top par <strong>Hi, Arsalan</strong> aur <span class="pill pill-teal">OWNER</span> badge nazar aaye.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s5-2">
+          <input type="checkbox" id="s5-2" />
+          <div class="check-content">
+            <div class="check-title">5.2 Chaar (4) KPI Cards &amp; Taps</div>
+            <div class="check-text">
+              <span class="pill">Today's Sales</span>, <span class="pill">This Month Sales</span>, <span class="pill">Total Pending Dues</span> aur <span class="pill">Pending Orders</span> cards sahi screens open karein.
+            </div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s5-3">
+          <input type="checkbox" id="s5-3" />
+          <div class="check-content">
+            <div class="check-title">5.3 Quick Action Chips</div>
+            <div class="check-text"><span class="pill">New Order</span>, <span class="pill">Add Product</span>, <span class="pill">Add Customer</span> aur <span class="pill">Record Payment</span> sab sahi kaam karein.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s5-4">
+          <input type="checkbox" id="s5-4" />
+          <div class="check-content">
+            <div class="check-title">5.4 Low Stock Alerts, Recent Orders &amp; Refresh</div>
+            <div class="check-text">Screen ko neeche kheench kar <strong>Pull-to-Refresh</strong> check karein. Data banne ke baad yahan low stock aur recent orders show hon.</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 6. Products & Inventory -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-num">06</span>
+        <h2>Products &amp; Inventory (Owner)</h2>
+      </div>
+      <ul class="checklist">
+        <li class="check-item" data-id="s6-1">
+          <input type="checkbox" id="s6-1" />
+          <div class="check-content">
+            <div class="check-title">6.1 Form Validation Check</div>
+            <div class="check-text"><span class="pill pill-teal">Add Product</span> par jayein. Khaali naam, 0 price ya negative stock par error dikhna chahiye.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s6-2">
+          <input type="checkbox" id="s6-2" />
+          <div class="check-content">
+            <div class="check-title">6.2 Sample Products Add Karein</div>
+            <div class="check-text">
+              <ul class="sublist">
+                <li><strong>Basmati Rice 5kg</strong> — SKU: GRC-001, Price: 1850, Stock: 20, Low Threshold: 5</li>
+                <li><strong>Cooking Oil 1L</strong> — SKU: GRC-002, Price: 580, Stock: 3, Low Threshold: 5 <span class="pill pill-amber">Low Stock</span></li>
+                <li><strong>Milk Pack 1L</strong> — SKU: DRY-001, Price: 280, Stock: 0, Low Threshold: 5 <span class="pill pill-red">Out of Stock</span></li>
+              </ul>
+              Check karein ke category ke mutabiq <strong>icon aur color auto</strong> select hota hai.
+            </div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s6-3">
+          <input type="checkbox" id="s6-3" />
+          <div class="check-content">
+            <div class="check-title">6.3 Duplicate SKU Error</div>
+            <div class="check-text">Same SKU (<span class="pill">GRC-001</span>) se dobara product banayein → server duplicate error dikhaye.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s6-4">
+          <input type="checkbox" id="s6-4" />
+          <div class="check-content">
+            <div class="check-title">6.4 Search, Categories &amp; Filters</div>
+            <div class="check-text">Search bar, category chips (<span class="pill">All</span>, <span class="pill">Grocery</span>, <span class="pill">Dairy</span>, etc.), <span class="pill pill-amber">Low Stock Only</span> aur <span class="pill">Show Inactive</span> toggle test karein.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s6-5">
+          <input type="checkbox" id="s6-5" />
+          <div class="check-content">
+            <div class="check-title">6.5 Restock / Adjust &amp; Stock History</div>
+            <div class="check-text">Product Detail mein <span class="pill">Restock +</span>, <span class="pill">Remove -</span> aur <span class="pill">Set Exact</span> check karein. Result negative na ja sake aur Stock Movement History mein nayi entry aa jaye.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s6-6">
+          <input type="checkbox" id="s6-6" />
+          <div class="check-content">
+            <div class="check-title">6.6 Price Edit → Audit Log</div>
+            <div class="check-text">Product edit kar ke price badlein (baad mein <span class="pill">More → Audit Logs</span> mein <strong>price_changed</strong> entry confirm karein).</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s6-7">
+          <input type="checkbox" id="s6-7" />
+          <div class="check-content">
+            <div class="check-title">6.7 Deactivate / Restore &amp; Permanent Delete</div>
+            <div class="check-text">Product deactivate/restore karein. Unused product ko permanently delete karein; aur jo product order mein use hua ho usay delete karne par <span class="pill pill-red">409 Error</span> aana chahiye.</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 7. Customers & Udhaar Ledger -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-num">07</span>
+        <h2>Customers &amp; Udhaar Ledger</h2>
+      </div>
+      <ul class="checklist">
+        <li class="check-item" data-id="s7-1">
+          <input type="checkbox" id="s7-1" />
+          <div class="check-content">
+            <div class="check-title">7.1 Customers Add Karein</div>
+            <div class="check-text"><span class="pill pill-teal">Add Customer</span> se 2 customers banayein (ek ka Opening Balance <strong>Rs. 2,000</strong> aur dusre ka <strong>0</strong>).</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s7-2">
+          <input type="checkbox" id="s7-2" />
+          <div class="check-content">
+            <div class="check-title">7.2 Duplicate Phone Check</div>
+            <div class="check-text">Same phone number ke saath naya customer banane par <span class="pill pill-red">409 Duplicate Error</span> aaye.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s7-3">
+          <input type="checkbox" id="s7-3" />
+          <div class="check-content">
+            <div class="check-title">7.3 Search &amp; Filter Chips</div>
+            <div class="check-text">Naam ya phone se search karein aur <span class="pill">All</span>, <span class="pill pill-amber">Has Dues</span>, <span class="pill pill-green">Settled</span> chips check karein.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s7-4">
+          <input type="checkbox" id="s7-4" />
+          <div class="check-content">
+            <div class="check-title">7.4 Customer Ledger Hisaab Check</div>
+            <div class="check-text">Customer open kar ke verify karein: <strong>Current Due = Opening Balance + Non-Cancelled Orders − Payments</strong>.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s7-5">
+          <input type="checkbox" id="s7-5" />
+          <div class="check-content">
+            <div class="check-title">7.5 Quick Order &amp; Delete Customer</div>
+            <div class="check-text"><span class="pill">New Order for Customer</span> check karein. Bina orders wala customer delete ho jaye; orders/payments wale customer par <span class="pill pill-red">409 Error</span> aaye.</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 8. Orders Lifecycle -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-num">08</span>
+        <h2>Orders Builder &amp; Lifecycle</h2>
+      </div>
+      <ul class="checklist">
+        <li class="check-item" data-id="s8-1">
+          <input type="checkbox" id="s8-1" />
+          <div class="check-content">
+            <div class="check-title">8.1 Naya Order Banayein (Cart Builder)</div>
+            <div class="check-text">Customer chunein, products add karein, <strong>+ / −</strong> stepper check karein (available stock se zyada quantity add na ho), notes likh kar <span class="pill pill-teal">Place Order</span> dabayein.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s8-2">
+          <input type="checkbox" id="s8-2" />
+          <div class="check-content">
+            <div class="check-title">8.2 Auto Sync Check</div>
+            <div class="check-text">Order number <strong>KF-2026-0001</strong> format mein bane, product stock automatically kam ho, customer due barhe aur Dashboard KPIs update hon.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s8-3">
+          <input type="checkbox" id="s8-3" />
+          <div class="check-content">
+            <div class="check-title">8.3 Price Snapshot Rule (Bohat Ahem)</div>
+            <div class="check-text">Order banne ke baad product ka price edit karein → wapas purana <strong>Order Invoice</strong> dekhein → <strong>purane order ka rate change nahi hona chahiye!</strong></div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s8-4">
+          <input type="checkbox" id="s8-4" />
+          <div class="check-content">
+            <div class="check-title">8.4 Orders List Search &amp; Status Tabs</div>
+            <div class="check-text">Order number / customer name search aur <span class="pill">All</span>, <span class="pill">Pending</span>, <span class="pill">Confirmed</span>, <span class="pill">Delivered</span>, <span class="pill">Cancelled</span> tabs test karein.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s8-5">
+          <input type="checkbox" id="s8-5" />
+          <div class="check-content">
+            <div class="check-title">8.5 Confirm → Deliver Flow</div>
+            <div class="check-text">Ek order ko <span class="pill pill-blue">Confirm Order</span> phir <span class="pill pill-green">Mark Delivered</span> karein. Delivered hone ke baad ye <strong>final state</strong> ho (cancel button na aaye).</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s8-6">
+          <input type="checkbox" id="s8-6" />
+          <div class="check-content">
+            <div class="check-title">8.6 Cancel Order + Stock Auto Restore</div>
+            <div class="check-text">Dusra order <span class="pill pill-red">Cancel Order</span> karein (reason zaroori hai). Cancel hone par <strong>stock wapas add</strong> ho jaye aur dobara reopen na ho sake.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s8-7">
+          <input type="checkbox" id="s8-7" />
+          <div class="check-content">
+            <div class="check-title">8.7 Refund Review Warning</div>
+            <div class="check-text">Kisi order par partial payment le kar usay cancel karein → Invoice par <span class="pill pill-amber">Refund / Credit Review Required</span> banner dikhna chahiye.</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 9. Payments -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-num">09</span>
+        <h2>Payments &amp; Overpayment Guard</h2>
+      </div>
+      <ul class="checklist">
+        <li class="check-item" data-id="s9-1">
+          <input type="checkbox" id="s9-1" />
+          <div class="check-content">
+            <div class="check-title">9.1 Overpayment Guard</div>
+            <div class="check-text">Order Invoice se <span class="pill pill-teal">Add Payment</span> kholein aur Remaining Due se <strong>zyada raqam</strong> dalein → app block kare aur clear error aaye.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s9-2">
+          <input type="checkbox" id="s9-2" />
+          <div class="check-content">
+            <div class="check-title">9.2 Partial Payment (Methods Test)</div>
+            <div class="check-text"><span class="pill">Cash</span>, <span class="pill">Bank</span>, <span class="pill">Easypaisa</span> ya <span class="pill">JazzCash</span> select kar ke reference number ke saath partial payment add karein → Customer Ledger mein credit entry aaye.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s9-3">
+          <input type="checkbox" id="s9-3" />
+          <div class="check-content">
+            <div class="check-title">9.3 Pay Full Chip</div>
+            <div class="check-text"><span class="pill pill-green">Pay Full</span> chip tap karein → exact remaining due fill ho; save karne par due Rs. 0 ho aur Add Payment disable ho jaye.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s9-4">
+          <input type="checkbox" id="s9-4" />
+          <div class="check-content">
+            <div class="check-title">9.4 Payments History &amp; Delete Payment (Owner)</div>
+            <div class="check-text"><span class="pill">More → Payments</span> list check karein. Order Invoice mein payment card ka delete icon dabane par payment delete ho aur due balance dobara calculate ho.</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 10. Owner Controls -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-num">10</span>
+        <h2>Owner Controls (More Tab)</h2>
+      </div>
+      <ul class="checklist">
+        <li class="check-item" data-id="s10-1">
+          <input type="checkbox" id="s10-1" />
+          <div class="check-content">
+            <div class="check-title">10.1 Staff Management</div>
+            <div class="check-text">Naya staff add karein, active/inactive toggle test karein, aur delete icon check karein (apne Owner account par delete icon hidden ho).</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s10-2">
+          <input type="checkbox" id="s10-2" />
+          <div class="check-content">
+            <div class="check-title">10.2 Sales Reports</div>
+            <div class="check-text"><span class="pill">More → Sales Reports</span> mein revenue, collections, top items/categories aur pull-to-refresh check karein.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s10-3">
+          <input type="checkbox" id="s10-3" />
+          <div class="check-content">
+            <div class="check-title">10.3 Audit Logs</div>
+            <div class="check-text"><span class="pill">More → Audit Logs</span> mein price_changed, order_created, order_cancelled aur restock logs verify karein.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s10-4">
+          <input type="checkbox" id="s10-4" />
+          <div class="check-content">
+            <div class="check-title">10.4 Profile &amp; Settings / Sign Out</div>
+            <div class="check-text">Server URL verify karein. Testing ke bilkul aakhir mein chahein to <span class="pill pill-amber">Clear Business Data</span> check karein. Phir <span class="pill pill-red">Sign Out</span> karein aur app reopen kar ke dekhein ke seedha Sign In khulta hai.</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 11. Staff RBAC -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-num">11</span>
+        <h2>Staff Role Testing (RBAC Security)</h2>
+      </div>
+      <p style="margin-top:0;">Ab <span class="pill pill-blue">Use Staff Demo</span> (<strong>staff@ledgerflow.app / 123456</strong>) se login kar ke ye check karein:</p>
+      <ul class="checklist">
+        <li class="check-item" data-id="s11-1">
+          <input type="checkbox" id="s11-1" />
+          <div class="check-content">
+            <div class="check-title">11.1 Staff Dashboard</div>
+            <div class="check-text"><span class="pill pill-blue">STAFF</span> badge dikhe; cards <strong>My Orders Today</strong>, <strong>Pending Deliveries</strong>, <strong>Active Orders</strong>, <strong>Low Stock Items</strong> hon. <strong>Total Shop Revenue hidden ho.</strong></div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s11-2">
+          <input type="checkbox" id="s11-2" />
+          <div class="check-content">
+            <div class="check-title">11.2 Products Restrictions</div>
+            <div class="check-text">Add Product FAB, Edit, Restock, Deactivate, Delete aur Show Inactive <strong>sab hidden</strong> hon (sirf view + search + filter allowed).</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s11-3">
+          <input type="checkbox" id="s11-3" />
+          <div class="check-content">
+            <div class="check-title">11.3 Orders Restrictions</div>
+            <div class="check-text">Staff naya order create, Confirm aur Mark Delivered kar sake, lekin <strong>Cancel Order</strong> aur <strong>payment delete hidden</strong> hon.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s11-4">
+          <input type="checkbox" id="s11-4" />
+          <div class="check-content">
+            <div class="check-title">11.4 More Tab Restrictions</div>
+            <div class="check-text">Staff Management, Sales Reports, Audit Logs aur Clear Business Data <strong>sab hidden</strong> hone chahiye.</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 12. Extra UX & Error Handling -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-num">12</span>
+        <h2>Extra UX, Refresh &amp; Error Handling</h2>
+      </div>
+      <ul class="checklist">
+        <li class="check-item" data-id="s12-1">
+          <input type="checkbox" id="s12-1" />
+          <div class="check-content">
+            <div class="check-title">12.1 Keyboard Tap-Outside Dismiss</div>
+            <div class="check-text">Kisi bhi form mein type karne ke baad khaali jagah tap karein → keyboard smooth close ho jaye.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s12-2">
+          <input type="checkbox" id="s12-2" />
+          <div class="check-content">
+            <div class="check-title">12.2 Server Off / Retry Button Test</div>
+            <div class="check-text">Backend stop (<span class="pill">pm2.cmd stop ledgerflow-api</span>) kar ke refresh karein → Error state aur <strong>Retry</strong> button aaye. Server start kar ke Retry dabayein → data wapas load ho.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s12-3">
+          <input type="checkbox" id="s12-3" />
+          <div class="check-content">
+            <div class="check-title">12.3 Server Restart Data Safety</div>
+            <div class="check-text">PM2 server restart hone ke baad bhi saare products, customers aur orders mehfooz rahein.</div>
+          </div>
+        </li>
+        <li class="check-item" data-id="s12-4">
+          <input type="checkbox" id="s12-4" />
+          <div class="check-content">
+            <div class="check-title">12.4 Bottom Tabs Smooth Switch</div>
+            <div class="check-text">Dashboard, Orders, Products, Customers aur More tabs tezi se switch karein → koi crash ya Hero tag error nahi aana chahiye.</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 13. Tracker Table -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-num">13</span>
+        <h2>Quick Test Result Tracker</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:52px;">#</th>
+              <th style="width:290px;">Module / Screen</th>
+              <th style="width:150px;">Status</th>
+              <th>Notes / Agar Koi Bug Mila</th>
+            </tr>
+          </thead>
+          <tbody id="trackerBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer">
+      LedgerFlow Testing Guide • Google Chrome / Edge mein direct open &amp; print-ready • Progress auto-saved locally
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_CHECKS = "ledgerflow_guide_checks_v1";
+    const STORAGE_TRACKER = "ledgerflow_guide_tracker_v1";
+
+    const trackerModules = [
+      "App Icon, Splash & Onboarding",
+      "Sign In, Sign Up & Auto-Login",
+      "Owner Dashboard",
+      "Products, Restock & Delete",
+      "Customers & Udhaar Ledger",
+      "Orders Builder, Confirm, Deliver, Cancel",
+      "Payments, Overpayment Guard & Delete",
+      "Staff Management",
+      "Sales Reports & Audit Logs",
+      "Settings (Clear Data / Sign Out)",
+      "Staff Role Permissions (RBAC)",
+      "Error Handling, Retry & Persistence"
+    ];
+
+    let checksState = {};
+    let trackerState = {};
+    let currentFilter = "all";
+
+    try {
+      checksState = JSON.parse(localStorage.getItem(STORAGE_CHECKS) || "{}");
+      trackerState = JSON.parse(localStorage.getItem(STORAGE_TRACKER) || "{}");
+    } catch (_) {
+      checksState = {};
+      trackerState = {};
+    }
+
+    function saveChecks() {
+      localStorage.setItem(STORAGE_CHECKS, JSON.stringify(checksState));
+    }
+
+    function saveTracker() {
+      localStorage.setItem(STORAGE_TRACKER, JSON.stringify(trackerState));
+    }
+
+    function updateProgress() {
+      const items = document.querySelectorAll(".check-item");
+      const total = items.length;
+      let done = 0;
+      items.forEach(item => {
+        const cb = item.querySelector("input[type='checkbox']");
+        if (cb.checked) {
+          done++;
+          item.classList.add("done");
+        } else {
+          item.classList.remove("done");
+        }
+        applyFilterToItem(item, cb.checked);
+      });
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      document.getElementById("progressText").textContent = `${done} / ${total} Steps Complete (${pct}%)`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    function applyFilterToItem(item, isDone) {
+      if (currentFilter === "todo" && isDone) {
+        item.classList.add("hidden-by-filter");
+      } else if (currentFilter === "done" && !isDone) {
+        item.classList.add("hidden-by-filter");
+      } else {
+        item.classList.remove("hidden-by-filter");
+      }
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      updateProgress();
+    }
+
+    function initCheckboxes() {
+      document.querySelectorAll(".check-item input[type='checkbox']").forEach(cb => {
+        cb.checked = Boolean(checksState[cb.id]);
+        cb.addEventListener("change", () => {
+          checksState[cb.id] = cb.checked;
+          saveChecks();
+          updateProgress();
+        });
+      });
+      updateProgress();
+    }
+
+    function initTracker() {
+      const tbody = document.getElementById("trackerBody");
+      tbody.innerHTML = "";
+      trackerModules.forEach((name, idx) => {
+        const key = `m_${idx + 1}`;
+        const saved = trackerState[key] || { status: "", note: "" };
+
+        const tr = document.createElement("tr");
+
+        const tdNum = document.createElement("td");
+        tdNum.innerHTML = `<strong>${idx + 1}</strong>`;
+
+        const tdName = document.createElement("td");
+        tdName.innerHTML = `<strong>${name}</strong>`;
+
+        const tdStatus = document.createElement("td");
+        const sel = document.createElement("select");
+        ["", "Pass", "Fail", "Pending"].forEach(optVal => {
+          const opt = document.createElement("option");
+          opt.value = optVal;
+          opt.textContent = optVal === "" ? "Select..." : optVal;
+          if (saved.status === optVal) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        const updateSelClass = () => {
+          sel.className = "";
+          if (sel.value === "Pass") sel.classList.add("status-pass");
+          if (sel.value === "Fail") sel.classList.add("status-fail");
+        };
+        updateSelClass();
+        sel.addEventListener("change", () => {
+          trackerState[key] = trackerState[key] || { status: "", note: "" };
+          trackerState[key].status = sel.value;
+          updateSelClass();
+          saveTracker();
+        });
+        tdStatus.appendChild(sel);
+
+        const tdNote = document.createElement("td");
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "note-input";
+        input.placeholder = "Yahan note ya bug likhein...";
+        input.value = saved.note || "";
+        input.addEventListener("input", () => {
+          trackerState[key] = trackerState[key] || { status: "", note: "" };
+          trackerState[key].note = input.value;
+          saveTracker();
+        });
+        tdNote.appendChild(input);
+
+        tr.appendChild(tdNum);
+        tr.appendChild(tdName);
+        tr.appendChild(tdStatus);
+        tr.appendChild(tdNote);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function resetAll() {
+      if (!confirm("Kya aap saaray ticks aur notes reset karna chahte hain?")) return;
+      checksState = {};
+      trackerState = {};
+      saveChecks();
+      saveTracker();
+      document.querySelectorAll(".check-item input[type='checkbox']").forEach(cb => {
+        cb.checked = false;
+      });
+      updateProgress();
+      initTracker();
+    }
+
+    initCheckboxes();
+    initTracker();
+  </script>
+</body>
+</html>
