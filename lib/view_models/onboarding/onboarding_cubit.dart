@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/errors/app_exception.dart';
+import '../../core/services/local_storage_service.dart';
 import '../../features/onboarding/repositories/onboarding_repository.dart';
 import 'onboarding_state.dart';
 
@@ -82,7 +83,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     completeOnboarding();
   }
 
-  void completeOnboarding() {
-    emit(state.copyWith(isCompleted: true));
+  Future<void> completeOnboarding() async {
+    await LocalStorageService.instance.setOnboardingSeen();
+    if (!isClosed) emit(state.copyWith(isCompleted: true));
   }
 }

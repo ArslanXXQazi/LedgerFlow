@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/data_sync_bus.dart';
 import '../../payments/models/payment_model.dart';
+import '../../payments/repositories/payment_repository.dart';
 import '../models/order_model.dart';
 import '../repositories/order_repository.dart';
 
@@ -72,7 +73,9 @@ class OrderDetailCubit extends Cubit<OrderDetailState> {
   OrderDetailCubit({
     required this.orderId,
     OrderRepository? repository,
+    PaymentRepository? paymentRepository,
   })  : _repository = repository ?? ApiOrderRepository(),
+        _paymentRepository = paymentRepository ?? ApiPaymentRepository(),
         super(const OrderDetailInitial()) {
     _unsubscribe = DataSyncBus.instance.subscribe(
       {SyncEvent.orders, SyncEvent.payments},
@@ -82,6 +85,7 @@ class OrderDetailCubit extends Cubit<OrderDetailState> {
 
   final String orderId;
   final OrderRepository _repository;
+  final PaymentRepository _paymentRepository;
   late final void Function() _unsubscribe;
 
   Future<void> load({bool silent = false}) async {
@@ -137,6 +141,29 @@ class OrderDetailCubit extends Cubit<OrderDetailState> {
             order: data.order,
             payments: data.payments,
             actionMessage: 'Order cancelled and stock restored.',
+          ),
+        );
+      }
+    } on AppException catch (e) {
+      if (!isClosed) {
+        emit(current.copyWith(isSubmitting: false, actionError: e.message));
+      }
+    }
+  }
+
+  Future<void> deletePayment(String paymentId) async {
+    final current = state;
+    if (current is! OrderDetailLoaded) return;
+    emit(current.copyWith(isSubmitting: true, clearFeedback: true));
+    try {
+      await _paymentRepository.deletePayment(paymentId);
+      final data = await _repository.getOrderDetail(orderId);
+      if (!isClosed) {
+        emit(
+          OrderDetailLoaded(
+            order: data.order,
+            payments: data.payments,
+            actionMessage: 'Payment removed and order balance updated.',
           ),
         );
       }

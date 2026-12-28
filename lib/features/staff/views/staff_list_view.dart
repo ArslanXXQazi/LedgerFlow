@@ -104,6 +104,17 @@ class StaffListView extends StatelessWidget {
                         );
                         if (ok) await cubit.toggleStatus(member.id);
                       },
+                      onDelete: () async {
+                        final ok = await showConfirmDialog(
+                          context,
+                          title: 'Delete Staff Account?',
+                          message:
+                              'Permanently remove ${member.fullName} (${member.email})?',
+                          confirmLabel: 'Delete',
+                          isDestructive: true,
+                        );
+                        if (ok) await cubit.deleteStaff(member.id);
+                      },
                     );
                   },
                 ),

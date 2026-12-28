@@ -79,7 +79,7 @@ class ApiAuthRepository implements AuthRepository {
       final session = AuthSessionModel.fromJson(
         (body['data'] as Map<String, dynamic>?) ?? const {},
       );
-      _sessionStore.save(session);
+      await _sessionStore.save(session);
 
       ApiLogger.response(
         'POST',
@@ -87,7 +87,7 @@ class ApiAuthRepository implements AuthRepository {
         statusCode: response.statusCode,
         elapsedMs: stopwatch.elapsedMilliseconds,
         summary:
-            'Signed in as ${session.user.email} (${session.user.role.value}) [JWT stored]',
+            'Signed in as ${session.user.email} (${session.user.role.value}) [Saved locally]',
       );
       return session.user;
     } on AppException {
@@ -146,7 +146,7 @@ class ApiAuthRepository implements AuthRepository {
       final session = AuthSessionModel.fromJson(
         (body['data'] as Map<String, dynamic>?) ?? const {},
       );
-      _sessionStore.save(session);
+      await _sessionStore.save(session);
 
       ApiLogger.response(
         'POST',
@@ -154,7 +154,7 @@ class ApiAuthRepository implements AuthRepository {
         statusCode: response.statusCode,
         elapsedMs: stopwatch.elapsedMilliseconds,
         summary:
-            'Registered ${session.user.email} (${session.user.role.value}) [JWT stored]',
+            'Registered ${session.user.email} (${session.user.role.value}) [Saved locally]',
       );
       return session.user;
     } on AppException {
@@ -174,6 +174,9 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   /// Verifies the stored JWT token against `GET /api/auth/me`.
+  /// - Valid (200): refreshes cached user & returns it.
+  /// - Invalid/revoked/deactivated (401/403): clears local session & returns null.
+  /// - Offline/timeout: returns cached user so user isn't forced to log in again.
   Future<UserModel?> fetchCurrentProfile() async {
     final token = _sessionStore.token;
     if (token == null || token.isEmpty) return null;
@@ -185,22 +188,30 @@ class ApiAuthRepository implements AuthRepository {
     try {
       final response = await _client
           .get(Uri.parse(url), headers: _jsonHeaders(bearerToken: token))
-          .timeout(_timeout);
+          .timeout(const Duration(seconds: 5));
 
       stopwatch.stop();
       final body = _decodeBody(response.body);
 
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        ApiLogger.error('GET', url, 'HTTP ${response.statusCode}: token invalid');
-        _sessionStore.clear();
+      if (response.statusCode == 401 || response.statusCode == 403) {
+        ApiLogger.error(
+          'GET',
+          url,
+          'HTTP ${response.statusCode}: session expired or account disabled',
+        );
+        await _sessionStore.clear();
         return null;
+      }
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        return _sessionStore.user;
       }
 
       final data = (body['data'] as Map<String, dynamic>?) ?? const {};
       final user = UserModel.fromJson(
         (data['user'] as Map<String, dynamic>?) ?? const {},
       );
-      _sessionStore.updateUser(user);
+      await _sessionStore.updateUser(user);
 
       ApiLogger.response(
         'GET',
@@ -212,7 +223,7 @@ class ApiAuthRepository implements AuthRepository {
       return user;
     } catch (e) {
       stopwatch.stop();
-      ApiLogger.error('GET', url, 'Session check failed: $e');
+      ApiLogger.error('GET', url, 'Offline session fallback: $e');
       return _sessionStore.user;
     }
   }
@@ -243,7 +254,7 @@ class ApiAuthRepository implements AuthRepository {
       }
     }
 
-    _sessionStore.clear();
+    await _sessionStore.clear();
   }
 
   @override

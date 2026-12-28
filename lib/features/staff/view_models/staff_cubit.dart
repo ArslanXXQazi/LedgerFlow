@@ -145,6 +145,28 @@ class StaffCubit extends Cubit<StaffState> {
     }
   }
 
+  Future<void> deleteStaff(String userId) async {
+    final current = state;
+    if (current is! StaffLoaded) return;
+    emit(current.copyWith(isSubmitting: true, clearFeedback: true));
+    try {
+      await _repository.deleteStaff(userId: userId);
+      final members = await _repository.getStaff();
+      if (!isClosed) {
+        emit(
+          StaffLoaded(
+            members: members,
+            actionMessage: 'Staff member deleted.',
+          ),
+        );
+      }
+    } on AppException catch (e) {
+      if (!isClosed) {
+        emit(current.copyWith(isSubmitting: false, actionError: e.message));
+      }
+    }
+  }
+
   @override
   Future<void> close() {
     _unsubscribe();

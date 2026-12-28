@@ -12,12 +12,14 @@ class StaffCard extends StatelessWidget {
     required this.isCurrentUser,
     required this.isSubmitting,
     required this.onToggleStatus,
+    this.onDelete,
   });
 
   final UserModel member;
   final bool isCurrentUser;
   final bool isSubmitting;
   final VoidCallback onToggleStatus;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -69,13 +71,23 @@ class StaffCard extends StatelessWidget {
               ],
             ),
           ),
-          if (!isCurrentUser)
+          if (!isCurrentUser) ...[
             Switch(
               value: member.isActive,
               activeThumbColor: AppColors.primary,
               onChanged: isSubmitting ? null : (_) => onToggleStatus(),
-            )
-          else
+            ),
+            if (onDelete != null)
+              IconButton(
+                tooltip: 'Delete Staff',
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.error,
+                  size: 20,
+                ),
+                onPressed: isSubmitting ? null : onDelete,
+              ),
+          ] else
             const StatusBadge(
               label: 'You',
               backgroundColor: AppColors.successLight,

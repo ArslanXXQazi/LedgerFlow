@@ -60,6 +60,7 @@ class ProductFormCubit extends Cubit<ProductFormState> {
     emit(const ProductFormSubmitting());
     try {
       if (existing == null) {
+        final (iconName, colorHex) = _styleForCategory(category);
         final created = await _repository.createProduct(
           name: name,
           sku: sku,
@@ -69,6 +70,8 @@ class ProductFormCubit extends Cubit<ProductFormState> {
           lowStockThreshold: lowStockThreshold,
           description: description,
           imageLabel: imageLabel,
+          iconName: iconName,
+          colorHex: colorHex,
         );
         if (!isClosed) {
           emit(ProductFormSuccess(created, 'Product created successfully.'));
@@ -100,5 +103,16 @@ class ProductFormCubit extends Cubit<ProductFormState> {
     } catch (_) {
       if (!isClosed) emit(const ProductFormError('Failed to save product.'));
     }
+  }
+
+  (String, int) _styleForCategory(String category) {
+    return switch (category) {
+      'Grocery' => ('rice_bowl', 0xFF0F766E),
+      'Beverages' => ('local_drink', 0xFF2563EB),
+      'Snacks' => ('cookie', 0xFFD97706),
+      'Dairy' => ('egg_alt', 0xFF0284C7),
+      'Personal Care' => ('spa', 0xFF7C3AED),
+      _ => ('inventory_2', 0xFF0F766E),
+    };
   }
 }

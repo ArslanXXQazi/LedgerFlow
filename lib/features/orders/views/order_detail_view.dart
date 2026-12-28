@@ -292,7 +292,26 @@ class OrderDetailView extends StatelessWidget {
                               ),
                             )
                           else
-                            ...payments.map((p) => PaymentCard(payment: p)),
+                            ...payments.map(
+                              (p) => PaymentCard(
+                                payment: p,
+                                onDelete: isOwner && !isSubmitting
+                                    ? () async {
+                                        final ok = await showConfirmDialog(
+                                          context,
+                                          title: 'Remove Payment?',
+                                          message:
+                                              'Remove ${Formatters.currency(p.amount)} payment and restore order due balance?',
+                                          confirmLabel: 'Remove',
+                                          isDestructive: true,
+                                        );
+                                        if (ok) {
+                                          await cubit.deletePayment(p.id);
+                                        }
+                                      }
+                                    : null,
+                              ),
+                            ),
                         ],
                       ),
                     ),

@@ -170,6 +170,21 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     }
   }
 
+  Future<bool> deleteProduct() async {
+    final current = state;
+    if (current is! ProductDetailLoaded) return false;
+    emit(current.copyWith(isSubmitting: true, clearFeedback: true));
+    try {
+      await _repository.deleteProduct(productId);
+      return true;
+    } on AppException catch (e) {
+      if (!isClosed) {
+        emit(current.copyWith(isSubmitting: false, actionError: e.message));
+      }
+      return false;
+    }
+  }
+
   @override
   Future<void> close() {
     _unsubscribe();

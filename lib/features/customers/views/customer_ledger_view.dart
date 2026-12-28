@@ -6,6 +6,7 @@ import '../../../core/constants/app_spacing.dart';
 import '../../../core/navigation/app_routes.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/custom_widgets.dart';
+import '../../auth/view_models/auth_cubit.dart';
 import '../view_models/customer_ledger_cubit.dart';
 import '../widgets/ledger_entry_tile.dart';
 
@@ -14,6 +15,7 @@ class CustomerLedgerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isOwner = context.watch<AuthCubit>().currentUser?.isOwner ?? false;
     return Scaffold(
       appBar: AppBar(
         title: const CustomText.title('Customer Ledger'),
@@ -21,13 +23,57 @@ class CustomerLedgerView extends StatelessWidget {
           BlocBuilder<CustomerLedgerCubit, CustomerLedgerState>(
             builder: (context, state) {
               if (state is! CustomerLedgerLoaded) return const SizedBox.shrink();
-              return IconButton(
-                tooltip: 'Edit Customer',
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () => Navigator.of(context).pushNamed(
-                  AppRoutes.customerForm,
-                  arguments: state.customer,
-                ),
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: 'Edit Customer',
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: () => Navigator.of(context).pushNamed(
+                      AppRoutes.customerForm,
+                      arguments: state.customer,
+                    ),
+                  ),
+                  if (isOwner)
+                    IconButton(
+                      tooltip: 'Delete Customer',
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: AppColors.error,
+                      ),
+                      onPressed: () async {
+                        final ok = await showConfirmDialog(
+                          context,
+                          title: 'Delete Customer?',
+                          message:
+                              'Only customers without orders or payments can be deleted.',
+                          confirmLabel: 'Delete',
+                          isDestructive: true,
+                        );
+                        if (!ok || !context.mounted) return;
+                        final err = await context
+                            .read<CustomerLedgerCubit>()
+                            .deleteCustomer();
+                        if (!context.mounted) return;
+                        if (err != null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(err),
+                              backgroundColor: AppColors.error,
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Customer deleted.'),
+                              backgroundColor: AppColors.success,
+                            ),
+                          );
+                          Navigator.of(context).pop();
+                        }
+                      },
+                    ),
+                ],
               );
             },
           ),

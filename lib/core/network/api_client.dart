@@ -25,6 +25,10 @@ class ApiClient {
 
   static const _timeout = Duration(seconds: 10);
 
+  /// Optional global hook triggered when an authenticated API call returns 401
+  /// (e.g. token expired or revoked on server).
+  static void Function(String message)? onUnauthorized;
+
   Uri _buildUri(String path, [Map<String, String>? query]) {
     final raw = '$_baseUrl$path';
     final uri = Uri.parse(raw);
@@ -107,6 +111,10 @@ class ApiClient {
           url,
           'HTTP ${response.statusCode}: $message',
         );
+        if (response.statusCode == 401 && _sessionStore.hasSession) {
+          await _sessionStore.clear();
+          onUnauthorized?.call(message);
+        }
         throw AppException(
           message,
           statusCode: response.statusCode,

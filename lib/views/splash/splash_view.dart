@@ -3,8 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
-import '../../core/routes/app_routes.dart';
+import '../../core/navigation/app_routes.dart';
 import '../../core/widgets/custom_widgets.dart';
+import '../../features/auth/view_models/auth_cubit.dart';
 import '../../view_models/splash/splash_cubit.dart';
 import '../../view_models/splash/splash_state.dart';
 
@@ -15,8 +16,20 @@ class SplashView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocListener<SplashCubit, SplashState>(
       listener: (context, state) {
-        if (state.status == SplashStatus.completed) {
-          Navigator.of(context).pushReplacementNamed(AppRoutes.onboarding);
+        if (state.status != SplashStatus.completed) return;
+
+        switch (state.destination) {
+          case SplashDestination.mainShell:
+            if (state.authenticatedUser != null) {
+              context
+                  .read<AuthCubit>()
+                  .setAuthenticatedUser(state.authenticatedUser!);
+            }
+            Navigator.of(context).pushReplacementNamed(AppRoutes.mainShell);
+          case SplashDestination.signIn:
+            Navigator.of(context).pushReplacementNamed(AppRoutes.signIn);
+          case SplashDestination.onboarding:
+            Navigator.of(context).pushReplacementNamed(AppRoutes.onboarding);
         }
       },
       child: Scaffold(

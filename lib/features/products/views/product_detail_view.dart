@@ -152,6 +152,38 @@ class ProductDetailView extends StatelessWidget {
                                 if (ok) await cubit.toggleActive();
                               },
                             ),
+                            const SizedBox(height: AppSpacing.sm + 2),
+                            CustomButton.text(
+                              text: 'Delete Product Permanently',
+                              foregroundColor: AppColors.error,
+                              isDisabled: isSubmitting,
+                              prefixIcon: const Icon(
+                                Icons.delete_outline_rounded,
+                                size: 17,
+                                color: AppColors.error,
+                              ),
+                              onPressed: () async {
+                                final ok = await showConfirmDialog(
+                                  context,
+                                  title: 'Delete Product?',
+                                  message:
+                                      'Only unused products can be deleted. Products referenced in orders should be deactivated instead.',
+                                  confirmLabel: 'Delete',
+                                  isDestructive: true,
+                                );
+                                if (!ok) return;
+                                final deleted = await cubit.deleteProduct();
+                                if (deleted && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Product deleted.'),
+                                      backgroundColor: AppColors.success,
+                                    ),
+                                  );
+                                  Navigator.of(context).pop();
+                                }
+                              },
+                            ),
                           ],
                         ],
                       ),

@@ -113,6 +113,17 @@ class CustomerLedgerCubit extends Cubit<CustomerLedgerState> {
     }
   }
 
+  Future<String?> deleteCustomer() async {
+    try {
+      await _repository.deleteCustomer(customerId);
+      return null;
+    } on AppException catch (e) {
+      return e.message;
+    } catch (_) {
+      return 'Failed to delete customer.';
+    }
+  }
+
   @override
   Future<void> close() {
     _unsubscribe();

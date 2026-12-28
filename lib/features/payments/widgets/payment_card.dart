@@ -11,10 +11,12 @@ class PaymentCard extends StatelessWidget {
     super.key,
     required this.payment,
     this.onTap,
+    this.onDelete,
   });
 
   final PaymentModel payment;
   final VoidCallback? onTap;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -70,11 +72,29 @@ class PaymentCard extends StatelessWidget {
               ],
             ),
           ),
-          CustomText(
-            Formatters.currency(payment.amount),
-            isHeading: true,
-            fontWeight: FontWeight.w600,
-            color: AppColors.success,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              CustomText(
+                Formatters.currency(payment.amount),
+                isHeading: true,
+                fontWeight: FontWeight.w600,
+                color: AppColors.success,
+              ),
+              if (onDelete != null)
+                IconButton(
+                  tooltip: 'Remove Payment',
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    size: 18,
+                    color: AppColors.error,
+                  ),
+                  onPressed: onDelete,
+                ),
+            ],
           ),
         ],
       ),
