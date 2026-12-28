@@ -14,6 +14,7 @@ class MoreMenuView extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.watch<AuthCubit>().currentUser;
     final isOwner = user?.isOwner ?? false;
+    final fullName = user?.fullName ?? 'Guest';
 
     return Scaffold(
       appBar: AppBar(
@@ -22,103 +23,189 @@ class MoreMenuView extends StatelessWidget {
         title: const CustomText.title('More'),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.xxl,
+        ),
         children: [
-          AppCard(
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 26,
-                  backgroundColor: AppColors.primaryLight,
-                  child: CustomText(
-                    user?.fullName.isNotEmpty == true
-                        ? user!.fullName[0].toUpperCase()
-                        : 'U',
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primaryDark,
-                  ),
+          // Matching Gradient Profile Header with soft ambient bubbles
+          FadeSlideEntrance(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white,
+                    AppColors.primaryLight.withValues(alpha: 0.55),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CustomText.title(
-                        user?.fullName ?? 'Guest',
-                        fontSize: 17,
-                      ),
-                      CustomText.caption(user?.email ?? ''),
-                      const SizedBox(height: 6),
-                      if (user != null) StatusBadge.role(user.role.value),
-                    ],
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.16),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.08),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
                   ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Stack(
+                  children: [
+                    const Positioned.fill(
+                      child: FloatingBubblesBackdrop(
+                        color: AppColors.primary,
+                        phase: 1.4,
+                        compact: false,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 54,
+                            height: 54,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFF14B8A6), AppColors.primary],
+                              ),
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 2.5,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color:
+                                      AppColors.primary.withValues(alpha: 0.24),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            alignment: Alignment.center,
+                            child: CustomText(
+                              fullName.isNotEmpty
+                                  ? fullName[0].toUpperCase()
+                                  : 'U',
+                              isHeading: true,
+                              fontSize: 21,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md + 2),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                CustomText.title(
+                                  fullName,
+                                  fontSize: 17,
+                                  color: AppColors.textPrimary,
+                                ),
+                                const SizedBox(height: 1),
+                                CustomText.caption(user?.email ?? ''),
+                                const SizedBox(height: 6),
+                                if (user != null)
+                                  StatusBadge.role(user.role.value),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+
+          // Operations
+          FadeSlideEntrance(
+            delay: const Duration(milliseconds: 70),
+            child: _MenuSection(
+              label: 'OPERATIONS',
+              items: [
+                _MenuItemData(
+                  icon: Icons.payments_outlined,
+                  iconColor: AppColors.success,
+                  iconBg: AppColors.successLight,
+                  title: 'Payments',
+                  subtitle: 'View cash, bank, Easypaisa & JazzCash receipts',
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.payments),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
-          const CustomText.caption(
-            'OPERATIONS',
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0.8,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          _MenuTile(
-            icon: Icons.payments_outlined,
-            iconColor: AppColors.success,
-            iconBg: AppColors.successLight,
-            title: 'Payments',
-            subtitle: 'View cash, bank, Easypaisa & JazzCash receipts',
-            onTap: () => Navigator.of(context).pushNamed(AppRoutes.payments),
-          ),
+
           if (isOwner) ...[
             const SizedBox(height: AppSpacing.xl),
-            const CustomText.caption(
-              'OWNER CONTROLS',
-              fontWeight: FontWeight.w500,
-              letterSpacing: 0.8,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _MenuTile(
-              icon: Icons.badge_outlined,
-              iconColor: AppColors.info,
-              iconBg: AppColors.infoLight,
-              title: 'Staff Management',
-              subtitle: 'Add staff accounts and control access status',
-              onTap: () => Navigator.of(context).pushNamed(AppRoutes.staff),
-            ),
-            _MenuTile(
-              icon: Icons.bar_chart_rounded,
-              iconColor: AppColors.primary,
-              iconBg: AppColors.primaryLight,
-              title: 'Sales Reports',
-              subtitle: 'Revenue, collections, top items & categories',
-              onTap: () => Navigator.of(context).pushNamed(AppRoutes.reports),
-            ),
-            _MenuTile(
-              icon: Icons.history_rounded,
-              iconColor: AppColors.purple,
-              iconBg: AppColors.purpleLight,
-              title: 'Audit Logs',
-              subtitle: 'Review price changes, cancellations & stock edits',
-              onTap: () => Navigator.of(context).pushNamed(AppRoutes.auditLogs),
+            FadeSlideEntrance(
+              delay: const Duration(milliseconds: 140),
+              child: _MenuSection(
+                label: 'OWNER CONTROLS',
+                items: [
+                  _MenuItemData(
+                    icon: Icons.badge_outlined,
+                    iconColor: AppColors.info,
+                    iconBg: AppColors.infoLight,
+                    title: 'Staff Management',
+                    subtitle: 'Add staff accounts and control access status',
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(AppRoutes.staff),
+                  ),
+                  _MenuItemData(
+                    icon: Icons.bar_chart_rounded,
+                    iconColor: AppColors.primary,
+                    iconBg: AppColors.primaryLight,
+                    title: 'Sales Reports',
+                    subtitle: 'Revenue, collections, top items & categories',
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(AppRoutes.reports),
+                  ),
+                  _MenuItemData(
+                    icon: Icons.history_rounded,
+                    iconColor: AppColors.purple,
+                    iconBg: AppColors.purpleLight,
+                    title: 'Audit Logs',
+                    subtitle: 'Review price changes, cancellations & stock edits',
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(AppRoutes.auditLogs),
+                  ),
+                ],
+              ),
             ),
           ],
+
           const SizedBox(height: AppSpacing.xl),
-          const CustomText.caption(
-            'PREFERENCES',
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0.8,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          _MenuTile(
-            icon: Icons.settings_outlined,
-            iconColor: AppColors.textPrimary,
-            iconBg: AppColors.surfaceMuted,
-            title: 'Profile & Settings',
-            subtitle: 'Server info, clear business data & sign out',
-            onTap: () => Navigator.of(context).pushNamed(AppRoutes.settings),
+          FadeSlideEntrance(
+            delay: const Duration(milliseconds: 210),
+            child: _MenuSection(
+              label: 'PREFERENCES',
+              items: [
+                _MenuItemData(
+                  icon: Icons.settings_outlined,
+                  iconColor: AppColors.textPrimary,
+                  iconBg: AppColors.surfaceMuted,
+                  title: 'Profile & Settings',
+                  subtitle: 'Server info, clear business data & sign out',
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.settings),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -126,8 +213,8 @@ class MoreMenuView extends StatelessWidget {
   }
 }
 
-class _MenuTile extends StatelessWidget {
-  const _MenuTile({
+class _MenuItemData {
+  const _MenuItemData({
     required this.icon,
     required this.iconColor,
     required this.iconBg,
@@ -142,39 +229,108 @@ class _MenuTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+}
+
+class _MenuSection extends StatelessWidget {
+  const _MenuSection({
+    required this.label,
+    required this.items,
+  });
+
+  final String label;
+  final List<_MenuItemData> items;
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      onTap: onTap,
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, size: 22, color: iconColor),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: CustomText.caption(
+            label,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.9,
+            color: AppColors.textSecondary,
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CustomText(title, fontWeight: FontWeight.w500, fontSize: 14.5),
-                const SizedBox(height: 2),
-                CustomText.caption(subtitle),
+                for (int i = 0; i < items.length; i++) ...[
+                  _MenuTile(data: items[i]),
+                  if (i < items.length - 1)
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      indent: 66,
+                      endIndent: AppSpacing.md,
+                      color: AppColors.border.withValues(alpha: 0.7),
+                    ),
+                ],
               ],
             ),
           ),
-          const Icon(
-            Icons.chevron_right_rounded,
-            color: AppColors.textSecondary,
+        ),
+      ],
+    );
+  }
+}
+
+class _MenuTile extends StatelessWidget {
+  const _MenuTile({required this.data});
+
+  final _MenuItemData data;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: data.onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.md,
           ),
-        ],
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: data.iconBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(data.icon, size: 21, color: data.iconColor),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CustomText(
+                      data.title,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14.5,
+                      color: AppColors.textPrimary,
+                    ),
+                    const SizedBox(height: 2),
+                    CustomText.caption(data.subtitle),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.textSecondary,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
