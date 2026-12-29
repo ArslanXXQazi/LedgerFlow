@@ -5,10 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/custom_widgets.dart';
 import '../models/product_model.dart';
+import '../repositories/category_repository.dart';
 import '../view_models/product_form_cubit.dart';
+import '../widgets/manage_categories_sheet.dart';
 
 class ProductFormView extends StatefulWidget {
   const ProductFormView({super.key, this.existing});
@@ -21,12 +24,15 @@ class ProductFormView extends StatefulWidget {
 
 class _ProductFormViewState extends State<ProductFormView> {
   final _formKey = GlobalKey<FormState>();
+  final _categoryRepo = ApiCategoryRepository();
   late final TextEditingController _nameController;
   late final TextEditingController _skuController;
   late final TextEditingController _priceController;
   late final TextEditingController _stockController;
   late final TextEditingController _thresholdController;
   late final TextEditingController _descController;
+  List<String> _categories = [...AppStrings.productCategories];
+  bool _loadingCategories = true;
   late String _category;
   String? _imageLabel;
 
@@ -54,8 +60,68 @@ class _ProductFormViewState extends State<ProductFormView> {
       text: p != null ? p.lowStockThreshold.toString() : '5',
     );
     _descController = TextEditingController(text: p?.description ?? '');
-    _category = p?.category ?? AppStrings.productCategories.first;
+    _category = p?.category ?? _categories.first;
+    if (!_categories.contains(_category)) {
+      _categories = [..._categories, _category];
+    }
     _imageLabel = p?.imageLabel;
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final fetched = await _categoryRepo.getCategories();
+      if (!mounted) return;
+      final names = fetched.map((c) => c.name).toList();
+      if (names.isNotEmpty) {
+        if (!names.contains(_category) && widget.existing != null) {
+          names.add(_category);
+        } else if (!names.contains(_category)) {
+          _category = names.first;
+        }
+        setState(() {
+          _categories = names;
+          _loadingCategories = false;
+        });
+        return;
+      }
+    } catch (_) {
+      // Keep fallback categories if API is temporarily unreachable.
+    }
+    if (mounted) setState(() => _loadingCategories = false);
+  }
+
+  Future<void> _quickAddCategory() async {
+    final name = await showCategoryNameDialog(context);
+    if (name == null || name.isEmpty || !mounted) return;
+
+    try {
+      final created = await _categoryRepo.createCategory(name);
+      if (!mounted) return;
+      setState(() {
+        final next = [..._categories];
+        if (!next.any((c) => c.toLowerCase() == created.name.toLowerCase())) {
+          next.add(created.name);
+          next.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+        }
+        _categories = next;
+        _category = created.name;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Category "${created.name}" added and selected.'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    } on AppException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.message),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
   }
 
   @override
@@ -182,16 +248,51 @@ class _ProductFormViewState extends State<ProductFormView> {
                     validator: (v) => Validators.required(v, label: 'SKU'),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  const CustomText(
-                    'Category',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const CustomText(
+                        'Category',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      TextButton.icon(
+                        onPressed: isSubmitting ? null : _quickAddCategory,
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        icon: const Icon(Icons.add_rounded, size: 16),
+                        label: const Text(
+                          'New Category',
+                          style: TextStyle(fontSize: 12.5),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.xs + 2),
                   DropdownButtonFormField<String>(
+                    key: ValueKey('cat_${_category}_${_categories.length}'),
                     initialValue: _category,
-                    decoration: const InputDecoration(),
-                    items: AppStrings.productCategories
+                    decoration: InputDecoration(
+                      suffixIcon: _loadingCategories
+                          ? const Padding(
+                              padding: EdgeInsets.all(14),
+                              child: SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            )
+                          : null,
+                    ),
+                    items: _categories
                         .map(
                           (cat) => DropdownMenuItem(
                             value: cat,

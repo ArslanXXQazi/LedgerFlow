@@ -1,5 +1,6 @@
 enum SyncEvent {
   dashboard,
+  categories,
   products,
   customers,
   orders,

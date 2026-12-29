@@ -1,9 +1,12 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/data_sync_bus.dart';
+import '../models/category_model.dart';
 import '../models/product_model.dart';
+import '../repositories/category_repository.dart';
 import '../repositories/product_repository.dart';
 
 sealed class ProductsState extends Equatable {
@@ -27,6 +30,7 @@ final class ProductsLoaded extends ProductsState {
     required this.totalCount,
     required this.hasMore,
     required this.page,
+    this.categories = const [],
     this.isLoadingMore = false,
   });
 
@@ -34,6 +38,7 @@ final class ProductsLoaded extends ProductsState {
   final int totalCount;
   final bool hasMore;
   final int page;
+  final List<String> categories;
   final bool isLoadingMore;
 
   ProductsLoaded copyWith({
@@ -41,6 +46,7 @@ final class ProductsLoaded extends ProductsState {
     int? totalCount,
     bool? hasMore,
     int? page,
+    List<String>? categories,
     bool? isLoadingMore,
   }) {
     return ProductsLoaded(
@@ -48,22 +54,24 @@ final class ProductsLoaded extends ProductsState {
       totalCount: totalCount ?? this.totalCount,
       hasMore: hasMore ?? this.hasMore,
       page: page ?? this.page,
+      categories: categories ?? this.categories,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     );
   }
 
   @override
   List<Object?> get props =>
-      [products, totalCount, hasMore, page, isLoadingMore];
+      [products, totalCount, hasMore, page, categories, isLoadingMore];
 }
 
 final class ProductsEmpty extends ProductsState {
-  const ProductsEmpty({required this.hasFilters});
+  const ProductsEmpty({required this.hasFilters, this.categories = const []});
 
   final bool hasFilters;
+  final List<String> categories;
 
   @override
-  List<Object?> get props => [hasFilters];
+  List<Object?> get props => [hasFilters, categories];
 }
 
 final class ProductsError extends ProductsState {
@@ -76,17 +84,26 @@ final class ProductsError extends ProductsState {
 }
 
 class ProductsCubit extends Cubit<ProductsState> {
-  ProductsCubit({ProductRepository? repository})
-      : _repository = repository ?? ApiProductRepository(),
+  ProductsCubit({
+    ProductRepository? repository,
+    CategoryRepository? categoryRepository,
+  })  : _repository = repository ?? ApiProductRepository(),
+        _categoryRepository = categoryRepository ?? ApiCategoryRepository(),
         super(const ProductsInitial()) {
     _unsubscribe = DataSyncBus.instance.subscribe(
-      {SyncEvent.products},
+      {SyncEvent.products, SyncEvent.categories},
       () => load(silent: true),
     );
   }
 
   final ProductRepository _repository;
+  final CategoryRepository _categoryRepository;
   late final void Function() _unsubscribe;
+
+  List<CategoryModel> categories = const [];
+  List<String> get categoryNames => categories.isNotEmpty
+      ? categories.map((c) => c.name).toList()
+      : AppStrings.productCategories;
 
   String search = '';
   String category = 'All';
@@ -101,10 +118,25 @@ class ProductsCubit extends Cubit<ProductsState> {
       lowStockOnly ||
       includeInactive;
 
+  Future<void> _refreshCategories() async {
+    try {
+      final fetched = await _categoryRepository.getCategories();
+      if (isClosed) return;
+      categories = fetched;
+      if (category != 'All' &&
+          !fetched.any((c) => c.name == category)) {
+        category = 'All';
+      }
+    } catch (_) {
+      // Keep previous list or default fallback if categories endpoint is unreachable.
+    }
+  }
+
   Future<void> load({bool silent = false}) async {
     _page = 1;
     if (!silent) emit(const ProductsLoading());
     try {
+      await _refreshCategories();
       final res = await _repository.getProducts(
         search: search,
         category: category,
@@ -115,7 +147,10 @@ class ProductsCubit extends Cubit<ProductsState> {
       );
       if (isClosed) return;
       if (res.items.isEmpty) {
-        emit(ProductsEmpty(hasFilters: hasActiveFilters));
+        emit(ProductsEmpty(
+          hasFilters: hasActiveFilters,
+          categories: categoryNames,
+        ));
       } else {
         emit(
           ProductsLoaded(
@@ -123,6 +158,7 @@ class ProductsCubit extends Cubit<ProductsState> {
             totalCount: res.totalCount,
             hasMore: res.hasMore,
             page: res.page,
+            categories: categoryNames,
           ),
         );
       }
@@ -157,6 +193,7 @@ class ProductsCubit extends Cubit<ProductsState> {
           totalCount: res.totalCount,
           hasMore: res.hasMore,
           page: res.page,
+          categories: categoryNames,
         ),
       );
     } on AppException catch (e) {

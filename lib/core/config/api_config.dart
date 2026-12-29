@@ -27,6 +27,7 @@ class ApiConfig {
 
   // Feature REST bases
   static String get dashboardSummaryPath => '/api/dashboard/summary';
+  static String get categoriesPath => '/api/categories';
   static String get productsPath => '/api/products';
   static String get customersPath => '/api/customers';
   static String get ordersPath => '/api/orders';

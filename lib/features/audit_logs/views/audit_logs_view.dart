@@ -26,7 +26,16 @@ class _AuditLogsViewState extends State<AuditLogsView> {
   @override
   Widget build(BuildContext context) {
     final cubit = context.watch<AuditLogsCubit>();
-    const types = ['All', 'Order', 'Product', 'Payment', 'Customer', 'Staff', 'Auth'];
+    const types = [
+      'All',
+      'Order',
+      'Product',
+      'Category',
+      'Payment',
+      'Customer',
+      'Staff',
+      'Auth',
+    ];
 
     return Scaffold(
       appBar: AppBar(title: const CustomText.title('Audit Logs')),

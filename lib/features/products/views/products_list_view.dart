@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
-import '../../../core/constants/app_strings.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/navigation/app_routes.dart';
 import '../../../core/widgets/custom_widgets.dart';
@@ -11,6 +10,7 @@ import '../../auth/view_models/auth_cubit.dart';
 import '../models/product_model.dart';
 import '../repositories/product_repository.dart';
 import '../view_models/products_cubit.dart';
+import '../widgets/manage_categories_sheet.dart';
 import '../widgets/product_card.dart';
 import '../widgets/restock_adjust_sheet.dart';
 
@@ -98,7 +98,7 @@ class _ProductsListViewState extends State<ProductsListView> {
   Widget build(BuildContext context) {
     final isOwner = context.watch<AuthCubit>().currentUser?.isOwner ?? false;
     final cubit = context.watch<ProductsCubit>();
-    final categories = ['All', ...AppStrings.productCategories];
+    final categories = ['All', ...cubit.categoryNames];
 
     return Scaffold(
       appBar: AppBar(
@@ -177,36 +177,56 @@ class _ProductsListViewState extends State<ProductsListView> {
               horizontal: AppSpacing.lg,
               vertical: AppSpacing.xs + 2,
             ),
-            child: Row(
-              children: [
-                FilterChip(
-                  label: const Text('Low Stock Only'),
-                  selected: cubit.lowStockOnly,
-                  selectedColor: AppColors.warningLight,
-                  checkmarkColor: AppColors.warning,
-                  labelStyle: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: cubit.lowStockOnly
-                        ? AppColors.warning
-                        : AppColors.textSecondary,
-                  ),
-                  onSelected: (_) => cubit.toggleLowStockOnly(),
-                ),
-                if (isOwner) ...[
-                  const SizedBox(width: AppSpacing.sm),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
                   FilterChip(
-                    label: const Text('Show Inactive'),
-                    selected: cubit.includeInactive,
-                    selectedColor: AppColors.surfaceMuted,
-                    labelStyle: const TextStyle(
+                    label: const Text('Low Stock Only'),
+                    selected: cubit.lowStockOnly,
+                    selectedColor: AppColors.warningLight,
+                    checkmarkColor: AppColors.warning,
+                    labelStyle: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
+                      color: cubit.lowStockOnly
+                          ? AppColors.warning
+                          : AppColors.textSecondary,
                     ),
-                    onSelected: (_) => cubit.toggleIncludeInactive(),
+                    onSelected: (_) => cubit.toggleLowStockOnly(),
                   ),
+                  if (isOwner) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    FilterChip(
+                      label: const Text('Show Inactive'),
+                      selected: cubit.includeInactive,
+                      selectedColor: AppColors.surfaceMuted,
+                      labelStyle: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      onSelected: (_) => cubit.toggleIncludeInactive(),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    ActionChip(
+                      avatar: const Icon(
+                        Icons.category_outlined,
+                        size: 16,
+                        color: AppColors.primaryDark,
+                      ),
+                      label: const Text('Categories'),
+                      backgroundColor: AppColors.surface,
+                      side: const BorderSide(color: AppColors.border),
+                      labelStyle: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textPrimary,
+                      ),
+                      onPressed: () => showManageCategoriesSheet(context),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           Expanded(
